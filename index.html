@@ -341,6 +341,40 @@ body:has(.cal-overlay:not([hidden])){overflow:hidden}
 .cal-legend span{display:inline-flex;align-items:center;gap:5px}
 .cal-dayhead{display:flex;justify-content:space-between;align-items:center;margin:14px 4px 6px;font-family:'Outfit',system-ui,sans-serif;font-size:13px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted)}
 .cal-dayhead .link-button{text-transform:none;letter-spacing:0;font-family:inherit;font-size:13px}
+/* Kiirlisamine kuupäevale (calendar.js calQuick*): pikk vajutus päeval ei too Androidi teksti valikut ega menüüd; „+ Lisa” valitud päeva all; väike leht ülal (klaviatuur ei kata seda). */
+.cal-day{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.cal-add{display:block;width:100%;min-height:44px;margin:10px 0 2px;border-radius:14px;border:1.5px dashed color-mix(in srgb,var(--accent) 45%,transparent);background:transparent;box-shadow:none;color:var(--accent);font-size:14px;font-weight:650}
+:root[data-scheme="dark"] .cal-add{color:#b3adff;border-color:rgba(167,159,255,.45)}
+.cal-quick{position:fixed;inset:0;z-index:95;display:flex;align-items:flex-start;justify-content:center;padding:max(12vh,calc(env(safe-area-inset-top) + 24px)) 12px 12px}
+.cal-quick[hidden]{display:none}
+.cal-quick-scrim{position:absolute;inset:0;background:rgba(20,22,52,.32);backdrop-filter:blur(4px);animation:cal-fade .18s ease}
+.cal-quick-sheet{position:relative;width:100%;max-width:460px;display:flex;flex-direction:column;gap:12px;padding:14px 16px 16px;border-radius:24px;background:rgba(255,255,255,.9);backdrop-filter:blur(30px) saturate(180%);border:1px solid rgba(255,255,255,.8);box-shadow:0 18px 50px rgba(20,22,52,.28);animation:cal-up .22s cubic-bezier(.2,.8,.2,1)}
+:root[data-scheme="dark"] .cal-quick-sheet{background:rgba(34,34,72,.94);border-color:rgba(255,255,255,.14);box-shadow:0 18px 50px rgba(0,0,0,.55)}
+.cal-quick-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cal-quick-head h2{margin:0;font-family:'Outfit',system-ui,sans-serif;font-size:19px;font-weight:700;color:var(--ink)}
+.cal-quick textarea{min-height:0;width:100%;resize:none;font:inherit;font-size:16px;line-height:1.4;padding:11px 13px}
+.cal-quick .chip{min-height:34px;padding:6px 12px;font-size:13px}
+.cal-quick-go{min-height:46px;border:0;border-radius:14px;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;font-size:15px;font-weight:700;opacity:.55;transition:opacity .15s}
+.cal-quick.ready .cal-quick-go,.cal-quick.working .cal-quick-go{opacity:1}
+.cal-quick-err{margin:-4px 2px 0;font-size:14px;font-weight:600;color:var(--danger)}
+:root[data-scheme="dark"] .cal-quick-err{color:#ff8f86}
+/* Kiirlisamise tulemus: Sisesta vaates ainult eelvaade (sisestuskast, pealkiri ja Plakati päis peidetud); tavaline Sisesta taastub igal vaatevahetusel. */
+#inputView.quick-only>*:not(#results){display:none!important}
+#inputView.quick-only #results{margin-top:8px}
+/* Plakat: kiirlisamine Kuu lehel – „+ Lisa” päeva loendi all ja leht Kuu lehe värvides (liiv + must hele, indigo tume), Sora. */
+#plakatView .pk-month .pk-add{display:block;width:100%;min-height:48px;margin:14px 0 4px;border-radius:16px;border:2px dashed var(--mline);background:transparent;box-shadow:none;color:var(--mfg);font:700 14px/1 'Sora',sans-serif}
+:root[data-plakat="1"] .cal-quick{--q-bg:#f1e6d0;--q-fg:#2b2118;--q-field:rgba(43,33,24,.08);--q-go:#2b2118;--q-go-fg:#f1e6d0}
+:root[data-plakat="1"][data-scheme="dark"] .cal-quick{--q-bg:#171335;--q-fg:#ece8ff;--q-field:rgba(169,155,255,.12);--q-go:#8e7bff;--q-go-fg:#fff}
+:root[data-plakat="1"] .cal-quick-sheet{background:var(--q-bg);color:var(--q-fg);border:0;backdrop-filter:none;border-radius:24px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+:root[data-plakat="1"] .cal-quick-head h2{font:800 20px/1.2 'Sora',sans-serif;color:var(--q-fg)}
+:root[data-plakat="1"] .cal-quick-close{color:var(--q-fg);background:transparent;border:0;box-shadow:none}
+:root[data-plakat="1"] .cal-quick textarea{background:var(--q-field);color:var(--q-fg);border:0;border-radius:18px;box-shadow:none;font:500 16px/1.35 'Sora',sans-serif}
+:root[data-plakat="1"] .cal-quick textarea::placeholder{color:color-mix(in srgb,var(--q-fg) 55%,transparent);font-weight:400}
+:root[data-plakat="1"] .cal-quick textarea:focus{outline:3px solid var(--q-fg);outline-offset:2px}
+:root[data-plakat="1"] .cal-quick .chip[aria-pressed="true"]{border-color:var(--q-fg);box-shadow:0 0 0 3px color-mix(in srgb,var(--q-fg) 28%,transparent)}
+:root[data-plakat="1"] .cal-quick .chip-all{background:var(--q-field);color:var(--q-fg);border:2px solid transparent;box-shadow:none;font:700 13px/1 'Sora',sans-serif}
+:root[data-plakat="1"] .cal-quick .chip-all[aria-pressed="true"]{background:var(--q-fg);color:var(--q-bg);box-shadow:none}
+:root[data-plakat="1"] .cal-quick-go{background:var(--q-go);color:var(--q-go-fg);border-radius:16px;min-height:52px;font:700 15px/1 'Sora',sans-serif}
 .cal-card{backdrop-filter:none;background:color-mix(in srgb,var(--glass-strong) 38%,transparent);border-color:color-mix(in srgb,var(--stroke) 70%,transparent);box-shadow:none;margin:8px 0;padding:11px 14px;cursor:pointer}
 .cal-card h3{font-size:15px;margin:0}
 .cal-card p{margin:4px 0 0}
@@ -947,14 +981,14 @@ textarea::placeholder,input::placeholder{color:color-mix(in srgb,var(--muted) 88
 /* "Töötlen…" nupul: helkiv laine, hõõguv serv ja kolm vaheldumisi pulseerivat sädet. */
 #analyze:has(.busy-sparks),#analyze:disabled:has(.busy-sparks){position:relative;overflow:hidden;opacity:1!important;cursor:progress;animation:busy-glow 1.8s ease-in-out infinite}
 #analyze:has(.busy-sparks):after{content:'';position:absolute;top:0;bottom:0;left:0;width:55%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.38),transparent);transform:translateX(-120%);animation:busy-sheen 1.6s ease-in-out infinite;pointer-events:none}
-#analyze .busy-sparks{display:inline-flex;gap:.28em;margin-right:.6em;vertical-align:middle}
-#analyze .busy-sparks i{width:.42em;height:.42em;border-radius:50%;background:currentColor;animation:busy-spark 1.2s ease-in-out infinite both}
-#analyze .busy-sparks i:nth-child(2){animation-delay:.18s}
-#analyze .busy-sparks i:nth-child(3){animation-delay:.36s}
+#analyze .busy-sparks,.cal-quick-go .busy-sparks{display:inline-flex;gap:.28em;margin-right:.6em;vertical-align:middle}
+#analyze .busy-sparks i,.cal-quick-go .busy-sparks i{width:.42em;height:.42em;border-radius:50%;background:currentColor;animation:busy-spark 1.2s ease-in-out infinite both}
+#analyze .busy-sparks i:nth-child(2),.cal-quick-go .busy-sparks i:nth-child(2){animation-delay:.18s}
+#analyze .busy-sparks i:nth-child(3),.cal-quick-go .busy-sparks i:nth-child(3){animation-delay:.36s}
 @keyframes busy-sheen{to{transform:translateX(280%)}}
 @keyframes busy-glow{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 0%,transparent)}50%{box-shadow:0 0 18px 2px color-mix(in srgb,var(--accent) 55%,transparent)}}
 @keyframes busy-spark{0%,100%{transform:scale(.55);opacity:.35}40%{transform:scale(1.25);opacity:1}}
-@media(prefers-reduced-motion:reduce){#analyze:has(.busy-sparks),#analyze:has(.busy-sparks):after,#analyze .busy-sparks i{animation:none}}
+@media(prefers-reduced-motion:reduce){#analyze:has(.busy-sparks),#analyze:has(.busy-sparks):after,#analyze .busy-sparks i,.cal-quick-go .busy-sparks i{animation:none}}
 /* Tühi täna: "See nädal" mobiilivaates esimene rida, sama stiil kui päevasilt (TÄNA/HOMME), ühel real. */
 .free-today{flex-wrap:wrap;overflow:hidden;}
 .free-today>*{flex:none;white-space:nowrap}
@@ -2242,6 +2276,9 @@ function clearInputIfDone(){
  const mail=currentMail;currentMail=null;const norm=value=>String(value||'').replace(/\r\n?/g,'\n').trim();
  if(mail&&sourceSnapshot&&norm(sourceSnapshot.text)===norm(mail.text)&&window.google?.script?.run)google.script.run.withSuccessHandler(()=>loadMailBadge()).withFailureHandler(()=>{}).pereMailMarkDone({id:mail.id,persons:savedPersons()});
  $('text').value='';images=[];renderImages();$('person').value='';$('personOther').value='';$('personOther').hidden=true;$('sourceDate').value='';updateRefine();
+ // Kalendri kiirlisamine: kõik kirjed tehtud → tagasi ülevaatesse (sama Kuu leht), kinnitus jõuab enne näha.
+ const quick=()=>{const v=$('inputView');return !!(v.classList&&typeof v.classList.contains==='function'&&v.classList.contains('quick-only'));};
+ if(quick())setTimeout(()=>{if(quick()&&!$('inputView').hidden)showView('overview');},1400);
 }
 function formatTimeInput(value){const digits=String(value||'').replace(/\D/g,'').slice(0,4);return digits.length>2?digits.slice(0,2)+':'+digits.slice(2):digits;}
 function normalizeTime(value){const text=String(value||'').trim(),digits=text.replace(/\D/g,'');if(!digits)return '';let h,m;
@@ -2779,7 +2816,10 @@ function plakatMonthDraw(page,view,pager,items,today,dir){
   // Kinkekaardi aegumispäev: kingipaki ikoon ülesande ruudu asemel (gift-cards.js); tavalised ülesanded jäävad ruuduks.
   {const gifts=typeof giftCard==='function'?entry.tasks.filter(t=>giftCard(t)).length:0;if(entry.tasks.length>gifts)dots.append(el('i','pk-tk'));if(gifts&&typeof giftIconNode==='function')dots.append(giftIconNode('pk-gd'));}
   cell.append(dots);
-  cell.onclick=()=>{plakatSel=date;if(!inMonth)plakatMonth=date.slice(0,7);plakatMonthDraw(page,view,pager,items,today);};
+  // Pikk vajutus = kiirlisamine sellele päevale (calendar.js calHold/calQuickOpen, sama mis klassikas).
+  const pick=()=>{plakatSel=date;if(!inMonth)plakatMonth=date.slice(0,7);plakatMonthDraw(page,view,pager,items,today);};
+  const held=typeof calHold==='function'?calHold(cell,date,pick):()=>false;
+  cell.onclick=()=>{if(held())return;pick();};
   grid.append(cell);
  }
  return grid;};
@@ -2825,6 +2865,8 @@ function plakatMonthDraw(page,view,pager,items,today,dir){
   evs.forEach(item=>sheet.append(plakatRow(item,'event',plakatSel,today,true)));
   dayEntry.tasks.forEach(item=>sheet.append(plakatRow(item,item.deadline<today?'late':'task',plakatSel,today,true)));
   if(!evs.length&&!dayEntry.tasks.length)sheet.append(el('div','pk-fn',plakatSel<today?'Midagi polnud kirjas.':'Vaba päev. Mitte midagi planeeritud.'));
+  if(typeof calQuickAllowed==='function'&&calQuickAllowed(plakatSel)){const date=plakatSel,addB=el('button','pk-add','+ Lisa '+shortDay(date));addB.type='button';
+   addB.setAttribute('aria-label','Lisa midagi kuupäevale '+shortDay(date));addB.onclick=()=>calQuickOpen(date);sheet.append(addB);}
  }
  const leg=el('div','pk-leg');leg.innerHTML='<span><i class="pk-lg pk-elle"></i><i class="pk-lg pk-otto"></i>üritus</span><span><i class="pk-lg pk-tk"></i>ülesanne</span><span><i class="pk-lh">7</i>püha</span><span><i class="pk-lb"></i>vaheaeg</span>';
  // Legendis "kinkekaart" ainult kuul, kus mõni kinkekaart aegub.
@@ -3409,6 +3451,7 @@ pkNavInit();
 // === /TAGASINUPP ===
 function showViewNow(view){
  if(busy||loadingImages)return;
+ {const v=$('inputView');if(v.classList&&typeof v.classList.remove==='function')v.classList.remove('quick-only');} // kalendri kiirlisamise "ainult eelvaade" (calendar.js) lõpeb igal vaatevahetusel
  $('inputView').hidden=view!=='input';$('overviewView').hidden=view!=='overview';$('mailView').hidden=view!=='mail';
  ['input','overview','mail'].forEach(name=>$(name+'Tab').setAttribute('aria-pressed',String(view===name)));
  if(view==='overview')loadOverview();if(view==='mail')loadMail();
@@ -4538,7 +4581,8 @@ function renderCalendar(){
    button.setAttribute('aria-label',day+'. '+monthsShort[m-1]+(entry.events.length+entry.tasks.length?', '+entry.events.length+' üritust, '+entry.tasks.length+' ülesannet':', tühi')+(off.holiday?', '+off.holiday:'')+(off.school?', '+off.school:''));
    button.setAttribute('aria-pressed',String(date===calSel));
    savedText(button,'span',String(day));
-   button.append(makeDots(date,entry));button.onclick=()=>{calSel=date;renderDay();};grid.append(button);
+   button.append(makeDots(date,entry));const held=calHold(button,date,()=>{calSel=date;renderDay();});
+   button.onclick=()=>{if(held())return;calSel=date;renderDay();};grid.append(button);
   }
   for(let day=1,tail=(7-(offset+count)%7)%7;day<=tail;day++)grid.append(outCell(nextMonth+'-'+pad2(day),day));
   return grid;};
@@ -4605,9 +4649,90 @@ function renderCalendar(){
    sheet.append(card);
   });
   if(!list.length)savedText(sheet,'p','Sel päeval on vaba.','empty');
+  if(calQuickAllowed(calSel)){const add=document.createElement('button');add.type='button';add.className='cal-add';add.textContent='+ Lisa '+shortDay(calSel);
+   add.setAttribute('aria-label','Lisa midagi kuupäevale '+shortDay(calSel));const date=calSel;add.onclick=()=>calQuickOpen(date);sheet.append(add);}
   dayNodes=[...sheet.childNodes].slice(first);
  }
  renderDay();
+}
+// ---- Kiirlisamine kuupäevale (Kristine soov 30.11) ----
+// Valitud päeva all nupp „+ Lisa R 5. dets” ja pikk vajutus päeval (0,45 s, väike värin) avavad väikese lehe: üks tekstirida + valikuline inimene.
+// „Lisa” töötleb kohe lehelt (nupp „Töötlen…”, Gemini saab teksti kujul „5.12.2026: tekst”; tekstis antud muu kuupäev jääb kehtima). Sisesta tekstikasti ei kirjutata.
+// Tulemus: Sisesta vaade ainult eelvaatega (#inputView.quick-only peidab sisestuskasti) → Salvesta; kui kõik kirjed on salvestatud/vahele jäetud, tagasi ülevaatesse (sama Kuu leht).
+// Viga: leht jääb lahti koos tekstiga ja näitab viga. Töötluse ajal lehte ei suleta.
+// Möödunud päevadele ei lisata. Häälsisestus: telefoni klaviatuuri mikrofon. Sulgemine (×, taust, Esc) jätab sama päeva teksti alles; õnnestunud töötlus tühjendab.
+// Kui Sisestas on pooleli töö (tekst, pildid või salvestamata eelvaade), küsitakse enne asendamist. Test: work/test-pere-quickadd.cjs.
+const CAL_HOLD_MS=450;
+function calQuickAllowed(date){return !!savedOverview&&!!date&&date>=savedOverview.today;}
+function calQuickText(date,text){const [y,m,d]=date.split('-').map(Number);return d+'.'+m+'.'+y+': '+String(text||'').trim();}
+// Pikk vajutus: tagastab funktsiooni, mis ütleb, kas viimane puudutus oli pikk (siis tavalist klikki ei tehta).
+function calHold(button,date,select){
+ let timer=null,x=0,y=0,fired=false;
+ if(!button.addEventListener)return ()=>false;
+ const cancel=()=>{if(timer){clearTimeout(timer);timer=null;}};
+ button.addEventListener('pointerdown',event=>{fired=false;cancel();if(event.button>0||!calQuickAllowed(date))return;x=event.clientX;y=event.clientY;
+  timer=setTimeout(()=>{timer=null;fired=true;try{if(navigator.vibrate)navigator.vibrate(12);}catch(_){}select();calQuickOpen(date);},CAL_HOLD_MS);});
+ button.addEventListener('pointermove',event=>{if(timer&&Math.hypot(event.clientX-x,event.clientY-y)>10)cancel();});
+ ['pointerup','pointercancel','pointerleave'].forEach(type=>button.addEventListener(type,cancel));
+ button.addEventListener('contextmenu',event=>{if(fired||timer)event.preventDefault();});
+ return ()=>{const was=fired;fired=false;return was;};
+}
+let calQuickDate='',calQuickPerson='';
+let calQuickBusy=false;
+function calQuickClose(){if(calQuickBusy)return;const box=$('calQuick');if(box)box.hidden=true;}
+function calQuickSetBusy(on){
+ calQuickBusy=on;const box=$('calQuick');if(!box)return;box.classList.toggle('working',on);
+ $('calQuickText').disabled=on;[...$('calQuickPeople').children].forEach(c=>c.disabled=on);
+ const go=$('calQuickGo');go.disabled=on;go.innerHTML=on?'<span class="busy-sparks"><i></i><i></i><i></i></span>Töötlen…':'Lisa';
+}
+function calQuickError(text){const node=$('calQuickErr');node.textContent=text||'';node.hidden=!text;}
+function calQuickOpen(date){
+ if(!calQuickAllowed(date))return;
+ let box=$('calQuick');
+ if(!box){
+  const el=(tag,props,attrs)=>{const node=document.createElement(tag);Object.assign(node,props||{});Object.entries(attrs||{}).forEach(([k,v])=>node.setAttribute(k,v));return node;};
+  box=el('div',{id:'calQuick',className:'cal-quick',hidden:true});
+  const scrim=el('div',{className:'cal-quick-scrim',onclick:calQuickClose});
+  const form=el('form',{className:'cal-quick-sheet',onsubmit:event=>{event.preventDefault();calQuickSubmit();}},{role:'dialog','aria-modal':'true','aria-labelledby':'calQuickTitle'});
+  const head=el('div',{className:'cal-quick-head'});
+  head.append(el('h2',{id:'calQuickTitle'}),el('button',{type:'button',className:'cal-nav cal-quick-close',textContent:'×',onclick:calQuickClose},{'aria-label':'Sulge'}));
+  const field=el('textarea',{id:'calQuickText',rows:2,placeholder:'Mis toimub? Nt Eia tantsuproov 18.30–19 Salmes'},{enterkeyhint:'send','aria-label':'Mis toimub?'});
+  field.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();calQuickSubmit();}if(event.key==='Escape')calQuickClose();});
+  field.addEventListener('input',()=>box.classList.toggle('ready',!!field.value.trim()));
+  form.append(head,field,el('div',{id:'calQuickPeople',className:'person-chips'},{role:'group','aria-label':'Kelle kohta'}),el('p',{id:'calQuickErr',className:'cal-quick-err',hidden:true},{role:'alert'}),el('button',{type:'submit',id:'calQuickGo',className:'cal-quick-go',textContent:'Lisa'}));
+  box.append(scrim,form);document.body.append(box);
+ }
+ if(calQuickDate!==date){$('calQuickText').value='';calQuickPerson='';box.classList.remove('ready');}
+ calQuickDate=date;$('calQuickTitle').textContent='Lisa · '+shortDay(date);calQuickPeople();calQuickError('');
+ box.hidden=false;const field=$('calQuickText');if(field.focus)field.focus();
+}
+function calQuickPeople(){
+ const box=$('calQuickPeople');box.replaceChildren();
+ [{id:'',label:'Tuvasta',slug:'all'},...PEOPLE.map(p=>({id:p.id,label:p.short,slug:p.slug}))].forEach(p=>{
+  const chip=document.createElement('button');chip.type='button';chip.className='chip chip-'+p.slug;chip.textContent=p.label;
+  chip.setAttribute('aria-pressed',String(calQuickPerson===p.id));chip.onclick=()=>{calQuickPerson=p.id;calQuickPeople();};box.append(chip);});
+}
+function calQuickSubmit(){
+ if(calQuickBusy)return;
+ const text=$('calQuickText').value.trim(),date=calQuickDate;
+ if(!text){$('calQuickText').focus();return;}
+ if(busy||loadingImages){calQuickError('Sisesta vaates käib töötlus. Proovi hetke pärast.');return;}
+ if(!window.google?.script?.run){calQuickError('Töötlus avaneb ainult äpis (Apps Script).');return;}
+ const unsaved=[...$('cards').children].some(node=>String(node.className||'').split(' ').includes('item')&&!String(node.className).includes('item-saved'));
+ const draft=$('text').value.trim()||images.length||unsaved;
+ if(draft&&typeof confirm==='function'&&!confirm('Sisesta vaates on pooleli töö. Kas asendan selle?'))return;
+ const person=calQuickPerson;
+ // Pooleli töö asendatakse: tekstikast ja pildid tühjaks, et salvestamise järel ei jääks sinna vana teksti.
+ currentMail=null;resetResult();images=[];renderImages();$('text').value='';$('person').value='';$('personOther').value='';$('personOther').hidden=true;$('sourceDate').value='';updateRefine();updateAnalyzeReady();
+ sourceSnapshot={text:calQuickText(date,text),person,sourceDate:'',images:[]};const snapshot=sourceSnapshot;
+ calQuickError('');calQuickSetBusy(true);setBusy(true);
+ google.script.run.withSuccessHandler(data=>{
+  setBusy(false);calQuickSetBusy(false);sourceSnapshot=snapshot;result=data;
+  calQuickClose();$('calQuickText').value='';calQuickDate='';calQuickPerson='';$('calQuick').classList.remove('ready');if(!calDockOn)closeCalendar();
+  showViewNow('input');$('inputView').classList.add('quick-only');renderResult();status('');
+  if(typeof window.scrollTo==='function')window.scrollTo(0,0);
+ }).withFailureHandler(error=>{setBusy(false);calQuickSetBusy(false);sourceSnapshot=null;calQuickError((error&&error.message)||'Töötlus ebaõnnestus. Proovi uuesti.');})
+ .pereAnalyze({text:snapshot.text,person,sourceDate:'',images:[],mailId:''});
 }
 $('calendarButton').onclick=openCalendar;$('calScrim').onclick=()=>closeCalendar();
 // Arvutis on päis akna laiune kleepuv riba: logo vasakul, vaated paremal, siis otsing ja teema. Telefonis on vaated all
