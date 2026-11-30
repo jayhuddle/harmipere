@@ -1739,8 +1739,7 @@ textarea::placeholder,input::placeholder{color:color-mix(in srgb,var(--muted) 88
 /* === Klassikaline: kaardi lihtsustus + tekstid (11.11, EELVAADE) === Ainult klassikalises vaates; <html data-card="old"> näitab eelvaates vana kaarti võrdluseks. */
 /* 1) Üks pind: taust jääb, serv ja vari ära. */
 :root:not([data-plakat="1"]):not([data-card="old"]) #overviewView .saved-card:not(.compact-past),:root:not([data-plakat="1"]):not([data-card="old"]) #calSheet .saved-card{border-color:transparent!important;box-shadow:none!important}
-/* 2) Inimene üks kord: kuupäevaplaat on juba inimese värvi, seega ürituse kaardil on nimi tavaline hall tekst. Ülesandel jääb värviline märk. */
-:root:not([data-plakat="1"]):not([data-card="old"]) .saved-event-card:has(.date-tile) .saved-person{background:none!important;color:var(--muted)!important;box-shadow:none!important;padding:3px 0!important;min-width:0!important;font-weight:600}
+/* 2) (eemaldatud 30.11, Jüri soov) Ürituse kaardil oli nimi hall tekst, sest värvi pidi kandma kuupäevaplaat; täna-plaat on aga lilla ja tumedas teemas oli kollane pruun → värviline inimese chip on jälle ka ürituse kaardil. */
 /* 3) Pliiats vaiksemaks (sama koht ja puudutusala). */
 :root:not([data-plakat="1"]):not([data-card="old"]) #overviewView .edit-item{color:var(--soft)}
 :root:not([data-plakat="1"]):not([data-card="old"]) #overviewView .edit-item svg{width:16px;height:16px}
