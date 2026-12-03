@@ -1451,6 +1451,10 @@ textarea::placeholder,input::placeholder{color:color-mix(in srgb,var(--muted) 88
 #plakatView{--pd-eia:#f59e0b;--pd-otto:#0ea5e9;--pd-elle:#ec4899;--pd-pere:#7e22ce}
 :root[data-scheme="dark"] #plakatView{--pd-pere:#cdb8ff}:root[data-scheme="dark"] #plakatView .pk-month{--pd-pere:#b393ff}
 #plakatView .pk-dd{display:flex;gap:3px;height:6px;align-items:center}
+/* Kiirlisamise täpi hüpe: uus täpp kukub ülevalt oma päevale ja põrkab (plakat-month.js plakatPopDots). */
+@keyframes pkDotPop{0%{transform:translateY(-16px) scale(.2);opacity:0}45%{transform:translateY(1px) scale(1.7);opacity:1}65%{transform:translateY(-3px) scale(.85)}82%{transform:translateY(0) scale(1.15)}100%{transform:none}}
+#plakatView .pk-dd .pk-pop{animation:pkDotPop .75s cubic-bezier(.2,.9,.3,1) .45s both}
+@media (prefers-reduced-motion:reduce){#plakatView .pk-dd .pk-pop{animation:none}}
 #plakatView .pk-dd i{width:6px;height:6px;border-radius:50%;display:block;background:#bbb}
 #plakatView .pk-dd i.pk-eia,#plakatView .pk-lg.pk-eia{background:var(--pd-eia)}#plakatView .pk-dd i.pk-otto,#plakatView .pk-lg.pk-otto{background:var(--pd-otto)}#plakatView .pk-dd i.pk-elle,#plakatView .pk-lg.pk-elle{background:var(--pd-elle)}#plakatView .pk-dd i.pk-pere,#plakatView .pk-lg.pk-pere{background:var(--pd-pere)}
 #plakatView .pk-dd i.pk-tk,#plakatView .pk-lg.pk-tk{border-radius:2px;background:transparent;box-shadow:inset 0 0 0 1.5px currentColor}
@@ -2279,7 +2283,7 @@ function clearInputIfDone(){
  $('text').value='';images=[];renderImages();$('person').value='';$('personOther').value='';$('personOther').hidden=true;$('sourceDate').value='';updateRefine();
  // Kalendri kiirlisamine: kõik kirjed tehtud → tagasi ülevaatesse (sama Kuu leht), kinnitus jõuab enne näha.
  const quick=()=>{const v=$('inputView');return !!(v.classList&&typeof v.classList.contains==='function'&&v.classList.contains('quick-only'));};
- if(quick())setTimeout(()=>{if(quick()&&!$('inputView').hidden)showView('overview');},1400);
+ if(quick()){if(typeof calQuickPop!=='undefined'&&calQuickPop)calQuickPop.ready=Date.now();setTimeout(()=>{if(quick()&&!$('inputView').hidden)showView('overview');},1400);}
 }
 function formatTimeInput(value){const digits=String(value||'').replace(/\D/g,'').slice(0,4);return digits.length>2?digits.slice(0,2)+':'+digits.slice(2):digits;}
 function normalizeTime(value){const text=String(value||'').trim(),digits=text.replace(/\D/g,'');if(!digits)return '';let h,m;
@@ -2769,6 +2773,17 @@ function plakatMonthData(items,today){
  });
  return {byDay,undated};
 }
+// Kiirlisamise täpi hüpe: päeva sisu kokkuvõte (ürituste arv, ülesannete arv, inimeste täpid) enne ja pärast salvestamist.
+function plakatDayDots(items,date){const e=plakatMonthData(items,date).byDay.get(date)||{events:[],tasks:[]};return {ev:e.events.length,tk:e.tasks.length,slugs:[...new Set(e.events.map(x=>personSlug(canonicalPerson(x.person||''))))]};}
+// Kui kiirlisatud kirje on salvestatud ja Kuu leht on nähtaval, hüppavad selle päeva UUED täpid kohale (uus inimene / ülesanne; muidu kõik päeva täpid). Aegub 30 s.
+function plakatPopDots(dots,date,items){
+ const pop=typeof calQuickPop!=='undefined'?calQuickPop:null;if(!pop||!pop.ready||pop.date!==date)return;
+ if(Date.now()-pop.ready>30000){calQuickPop=null;return;}
+ const ov=typeof document!=='undefined'&&document.getElementById?document.getElementById('overviewView'):null;if(ov&&ov.hidden)return;
+ const now=plakatDayDots(items,date),b=pop.before;if(now.ev+now.tk<=b.ev+b.tk)return;
+ const kids=[...dots.children];let hit=kids.filter(i=>{const c=String(i.className||'');return now.slugs.some(s=>!b.slugs.includes(s)&&c==='pk-'+s)||(now.tk>b.tk&&c==='pk-tk');});
+ if(!hit.length)hit=kids;hit.forEach(i=>i.classList.add('pk-pop'));calQuickPop=null;
+}
 function plakatMonthDraw(page,view,pager,items,today,dir){
  const {byDay,undated}=plakatMonthData(items,today);
  page.replaceChildren();
@@ -2817,6 +2832,7 @@ function plakatMonthDraw(page,view,pager,items,today,dir){
   // Kinkekaardi aegumispäev: kingipaki ikoon ülesande ruudu asemel (gift-cards.js); tavalised ülesanded jäävad ruuduks.
   {const gifts=typeof giftCard==='function'?entry.tasks.filter(t=>giftCard(t)).length:0;if(entry.tasks.length>gifts)dots.append(el('i','pk-tk'));if(gifts&&typeof giftIconNode==='function')dots.append(giftIconNode('pk-gd'));}
   cell.append(dots);
+  if(mon===plakatMonth)plakatPopDots(dots,date,items);
   // Pikk vajutus = kiirlisamine sellele päevale (calendar.js calHold/calQuickOpen, sama mis klassikas).
   const pick=()=>{plakatSel=date;if(!inMonth)plakatMonth=date.slice(0,7);plakatMonthDraw(page,view,pager,items,today);};
   const held=typeof calHold==='function'?calHold(cell,date,pick):()=>false;
@@ -4680,6 +4696,8 @@ function calHold(button,date,select){
 }
 let calQuickDate='',calQuickPerson='';
 let calQuickBusy=false;
+// Täpi hüpe (Plakati Kuu leht): {date, before:{ev,tk,slugs}, ready:aeg}; ready pannakse, kui kõik kirjed on salvestatud (clearInputIfDone).
+let calQuickPop=null;
 function calQuickClose(){if(calQuickBusy)return;const box=$('calQuick');if(box)box.hidden=true;}
 function calQuickSetBusy(on){
  calQuickBusy=on;const box=$('calQuick');if(!box)return;box.classList.toggle('working',on);
@@ -4729,6 +4747,7 @@ function calQuickSubmit(){
  calQuickError('');calQuickSetBusy(true);setBusy(true);
  google.script.run.withSuccessHandler(data=>{
   setBusy(false);calQuickSetBusy(false);sourceSnapshot=snapshot;result=data;
+  calQuickPop=typeof plakatDayDots==='function'&&savedOverview?{date,before:plakatDayDots(savedOverview.items,date),ready:0}:null;
   calQuickClose();$('calQuickText').value='';calQuickDate='';calQuickPerson='';$('calQuick').classList.remove('ready');if(!calDockOn)closeCalendar();
   showViewNow('input');$('inputView').classList.add('quick-only');renderResult();status('');
   if(typeof window.scrollTo==='function')window.scrollTo(0,0);
