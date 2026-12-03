@@ -1256,7 +1256,7 @@ textarea::placeholder,input::placeholder{color:color-mix(in srgb,var(--muted) 88
 #plakatView .pk-wline span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;text-align:left;opacity:1;font:inherit}
 #plakatView .pk-wline.late span{font-weight:800}
 #plakatView .pk-wd{flex:none;width:11px;height:11px;border-radius:50%;background:#fff;border:2px solid rgba(255,255,255,.95);box-sizing:border-box;box-shadow:0 0 0 1.5px rgba(0,0,0,.18)}
-#plakatView .pk-wd.pk-eia{background:#ffd24a}#plakatView .pk-wd.pk-otto{background:#8cc7ff}#plakatView .pk-wd.pk-elle{background:#ffb0d6}#plakatView .pk-wd.pk-pere{background:#cdb8ff}
+#plakatView .pk-wd.pk-eia{background:var(--pd-eia)}#plakatView .pk-wd.pk-otto{background:var(--pd-otto)}#plakatView .pk-wd.pk-elle{background:var(--pd-elle)}#plakatView .pk-wd.pk-pere{background:var(--pd-pere)}
 #plakatView .pk-wmore,#plakatView .pk-wfree{font:600 11.5px/1 'Sora',sans-serif;opacity:.8;text-align:left}
 #plakatView .pk-wfree{font-size:13px;opacity:.9}
 #plakatView .pk-week button .pk-wd{display:block;width:11px;height:11px;flex:none;gap:0}
@@ -1447,9 +1447,12 @@ textarea::placeholder,input::placeholder{color:color-mix(in srgb,var(--muted) 88
 #plakatView .pk-c.today b{opacity:1;color:var(--mbg)}
 #plakatView .pk-c.sel{box-shadow:inset 0 0 0 2px var(--mfg)}
 #plakatView .pk-c.today.sel{box-shadow:0 0 0 2px var(--mbg),0 0 0 4px var(--mfg)}
+/* Plakat: inimeste täppide palett = klassika people.json värvid (nädal, kuu, ülevaate nädalariba; ülevaate kuu plokk jääb pastelseks). 4.12 Jüri soov. */
+#plakatView{--pd-eia:#f59e0b;--pd-otto:#0ea5e9;--pd-elle:#ec4899;--pd-pere:#7e22ce}
+:root[data-scheme="dark"] #plakatView{--pd-pere:#cdb8ff}:root[data-scheme="dark"] #plakatView .pk-month{--pd-pere:#b393ff}
 #plakatView .pk-dd{display:flex;gap:3px;height:6px;align-items:center}
 #plakatView .pk-dd i{width:6px;height:6px;border-radius:50%;display:block;background:#bbb}
-#plakatView .pk-dd i.pk-eia,#plakatView .pk-lg.pk-eia{background:#ffd24a}#plakatView .pk-dd i.pk-otto,#plakatView .pk-lg.pk-otto{background:#8cc7ff}#plakatView .pk-dd i.pk-elle,#plakatView .pk-lg.pk-elle{background:#ffb0d6}#plakatView .pk-dd i.pk-pere,#plakatView .pk-lg.pk-pere{background:#cdb8ff}
+#plakatView .pk-dd i.pk-eia,#plakatView .pk-lg.pk-eia{background:var(--pd-eia)}#plakatView .pk-dd i.pk-otto,#plakatView .pk-lg.pk-otto{background:var(--pd-otto)}#plakatView .pk-dd i.pk-elle,#plakatView .pk-lg.pk-elle{background:var(--pd-elle)}#plakatView .pk-dd i.pk-pere,#plakatView .pk-lg.pk-pere{background:var(--pd-pere)}
 #plakatView .pk-dd i.pk-tk,#plakatView .pk-lg.pk-tk{border-radius:2px;background:transparent;box-shadow:inset 0 0 0 1.5px currentColor}
 #plakatView .pk-c .pk-w{position:absolute;right:4px;top:3px;width:12px;height:12px;border-radius:50%;background:var(--warnbg);color:var(--warnfg);font:800 8px/12px 'Sora',sans-serif;text-align:center}
 #plakatView .pk-mnav{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0 0;flex:none}
@@ -1571,7 +1574,7 @@ textarea::placeholder,input::placeholder{color:color-mix(in srgb,var(--muted) 88
 #plakatView .ph-dots{display:flex;gap:3px;height:5px;align-items:center}
 #plakatView .ph-dots i{display:block;width:4.5px;height:4.5px;border-radius:50%;background:currentColor;opacity:.5}
 #plakatView .ph-dots i.t{border-radius:1.5px;background:transparent;box-shadow:inset 0 0 0 1.4px currentColor;opacity:.8}
-#plakatView .ph-dots i.pk-eia{background:#ffd24a;opacity:1}#plakatView .ph-dots i.pk-otto{background:#8cc7ff;opacity:1}#plakatView .ph-dots i.pk-elle{background:#ffb0d6;opacity:1}#plakatView .ph-dots i.pk-pere{background:#cdb8ff;opacity:1}
+#plakatView .ph-dots i.pk-eia{background:var(--pd-eia);opacity:1}#plakatView .ph-dots i.pk-otto{background:var(--pd-otto);opacity:1}#plakatView .ph-dots i.pk-elle{background:var(--pd-elle);opacity:1}#plakatView .ph-dots i.pk-pere{background:var(--pd-pere);opacity:1}
 #plakatView .ph-row2{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;background:var(--ph-wb);margin-top:-24px;position:relative;z-index:4;min-height:230px;transition:background .45s}
 #plakatView .ph-row2 .ph-slab{margin-top:0;height:100%;padding:12px 16px calc(100px + env(safe-area-inset-bottom));overflow:hidden;cursor:pointer}
 #plakatView .ph-sc{background:var(--ph-tb);color:var(--ph-ink);transition:background .45s}
@@ -1674,8 +1677,7 @@ textarea::placeholder,input::placeholder{color:color-mix(in srgb,var(--muted) 88
 #plakatView .pk-month .pk-c.today.sel{box-shadow:0 0 0 2px var(--mbg),0 0 0 4px var(--mac)}
 #plakatView .pk-month .pk-open{background:var(--mac);color:var(--mac-on)}
 #plakatView .pk-month .pk-dd i:not(.pk-tk){background:color-mix(in srgb,var(--mfg) 35%,transparent)}
-#plakatView .pk-month .pk-dd i.pk-eia{background:#ffd24a}#plakatView .pk-month .pk-dd i.pk-otto{background:#8cc7ff}#plakatView .pk-month .pk-dd i.pk-elle{background:#ffb0d6}
-:root[data-scheme="dark"] #plakatView .pk-month .pk-dd i:not(.pk-tk){box-shadow:0 0 0 1px rgba(255,255,255,.22)}
+#plakatView .pk-month .pk-dd i.pk-eia{background:var(--pd-eia)}#plakatView .pk-month .pk-dd i.pk-otto{background:var(--pd-otto)}#plakatView .pk-month .pk-dd i.pk-elle{background:var(--pd-elle)}
 /* pealkiri + nooled */
 #plakatView .pk-mh{touch-action:pan-y;user-select:none}
 #plakatView .pk-mr{display:flex;flex-direction:column;align-items:flex-end;gap:10px;margin-bottom:2px}
@@ -1795,7 +1797,7 @@ textarea::placeholder,input::placeholder{color:color-mix(in srgb,var(--muted) 88
 
 /* Kuu leht (Plakat): Pere-mull ja Pere täpp tugevamas lillas, sest õrn #cdb8ff sulas helelillasse taustasse (#efebff). Jüri valik A, 22.11. */
 #plakatView .pk-month .pk-pp.pk-pere{background:#b393ff}
-#plakatView .pk-month .pk-dd i.pk-pere,#plakatView .pk-month .pk-lg.pk-pere{background:#b393ff}
+#plakatView .pk-month .pk-dd i.pk-pere,#plakatView .pk-month .pk-lg.pk-pere{background:var(--pd-pere)}
 
 
 /* Plakat, Kuu leht: kuu vahetus karusselliga nagu klassikalises kalendris (eelmine | praegune | järgmine kuu kõrvuti, sõrm liigutab rööpa ja kuu pealkirja kaasa).
@@ -1811,7 +1813,6 @@ textarea::placeholder,input::placeholder{color:color-mix(in srgb,var(--muted) 88
 /* Plakat, Kuu leht, hele teema: liiv + must (taust #f1e6d0, tekst ja rõhk #2b2118, tänane päev musta ringina; Jüri valik 22.11; varem proovitud lilla ja helesinine).
    Hele: kas käsitsi valitud hele või süsteemi hele ilma käsitsi valikuta. Tume teema jääb samaks (indigo). */
 :root[data-scheme="light"] #plakatView .pk-page.pk-month{--mfg:#2b2118;--mbg:#f1e6d0;--band:rgba(43,33,24,.09);--mline:rgba(43,33,24,.22);--pill:rgba(43,33,24,.10);--mac:#2b2118;--mac-on:#f1e6d0;background:#f1e6d0;color:#2b2118}
-:root:not([data-theme="dark"]) #plakatView .pk-month .pk-dd i:not(.pk-tk){box-shadow:0 0 0 1px rgba(43,33,24,.18)}
 
 /* Plakat, Kuu leht, parandused 22.11: (1) kui kuus pole vaheaja rida (.pk-st), jooksid nädalapäevad suure kuunime sisse: sama vahe (29 px) kui vaheaja reaga, nii et kalender ei hüppa kuude vahel;
    (2) naaberkuude pealkirjad on puhkeolekus peidus, et järgmise kuu suure tähe vasak serv "Täna" nupu kõrval välja ei paistaks (libistamise ajal .pk-mv = nähtavad).
