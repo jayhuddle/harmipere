@@ -1922,6 +1922,48 @@ textarea::placeholder,input::placeholder{color:color-mix(in srgb,var(--muted) 88
 :root[data-phdrop] #plakatView .pk-home.ph-leave .ph-sb{z-index:42}
 :root[data-phdrop] #plakatView .pk-home.ph-leave .ph-row2{z-index:41;background:transparent}
 :root[data-phdrop] #plakatView .pk-home.ph-leave .ph-zone:not(.b-open) .ph-b{visibility:hidden}
+/* Pühade kaunistus (plakat-holiday.js, 4.12): kiht sisu taga (host saab isolation), ainult transform/opacity. Iga tükk <i> on kihi kõrgune
+   nähtamatu post (left = --x), mis liigub alla/üles terve kihi kõrguse võrra; nähtav osa on ::before (suurus --s, värv --c, õõtsumine --w). */
+#plakatView .pk-fx-host{isolation:isolate}
+#plakatView .pk-fx-wait{display:none}
+#plakatView .pk-fx{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+#plakatView .pk-fx>i{position:absolute;left:var(--x);top:0;width:0;height:100%;animation:pkFxFall var(--t) linear var(--d) infinite}
+#plakatView .pk-fx>i::before{content:'';position:absolute;left:0;top:-26px;width:calc(7px*var(--s));height:calc(7px*var(--s));background:var(--c);animation:pkFxSway calc(var(--t)/3) ease-in-out var(--d) infinite alternate}
+@keyframes pkFxFall{from{transform:translateY(0)}to{transform:translateY(calc(100% + 34px))}}
+@keyframes pkFxSway{from{transform:translateX(calc(-10px*var(--w)))}to{transform:translateX(calc(14px*var(--w)))}}
+/* jõulud: lumehelbed */
+#plakatView .pk-fx-xmas>i::before{border-radius:50%;opacity:.92;box-shadow:0 0 6px rgba(255,255,255,.7),0 0 1px rgba(0,0,0,.3)}
+/* 24.02 ja 20.08: kuupäeva teise numbri keskel kitsas sinimustvalge vöö, liikumatu; muu number oma värvi. Teine number on oma span (pk-tri),
+   vöö on teksti taust (background-clip:text), seega ainult numbri kujus. Peened vahed vöö servas, et valge triip ei sulaks valge numbriga.
+   Protsendid on span-i sisuala järgi (Sora 800: numbri tint 16,6–77 %). */
+#plakatView .pk-tri{--tri-c:var(--on,#fff);color:transparent;-webkit-background-clip:text;background-clip:text;background-image:linear-gradient(var(--tri-c) 0 37%,transparent 37% 38.6%,#2b8cff 38.6% 44%,#111 44% 49.4%,#fff 49.4% 54.8%,transparent 54.8% 56.4%,var(--tri-c) 56.4%)}
+/* tumedas teemas kaoks must triip tausta sisse: õrn hele äär */
+:root[data-scheme="dark"] #plakatView .pk-tri{--tri-c:var(--c);filter:drop-shadow(0 0 .5px rgba(255,255,255,.75))}
+/* lihavõtted: pastellmunad */
+#plakatView .pk-fx-easter>i::before{width:calc(13px*var(--s));height:calc(17px*var(--s));border-radius:50%/60% 60% 40% 40%;background:linear-gradient(transparent 38%,rgba(255,255,255,.8) 38% 50%,transparent 50%),var(--c);box-shadow:inset -2px -3px 0 rgba(0,0,0,.08),0 2px 4px rgba(0,0,0,.14);animation-name:pkFxWobble;animation-duration:2.4s}
+@keyframes pkFxWobble{from{transform:translateX(calc(-8px*var(--w))) rotate(-18deg)}to{transform:translateX(calc(8px*var(--w))) rotate(18deg)}}
+/* kevadpüha ja nelipühad: õielehed */
+#plakatView .pk-fx-petals>i::before{width:calc(11px*var(--s));height:calc(7px*var(--s));border-radius:80% 0 80% 0;opacity:.95;box-shadow:0 1px 2px rgba(0,0,0,.14);animation-name:pkFxSpin}
+@keyframes pkFxSpin{from{transform:translateX(calc(-18px*var(--w))) rotate(0)}to{transform:translateX(calc(26px*var(--w))) rotate(calc(300deg*var(--w)))}}
+/* võidupüha ja jaanipäev: lõkkesädemed tõusevad alt */
+#plakatView .pk-fx-sparks>i{animation:pkFxRise var(--t) ease-out var(--d) infinite}
+#plakatView .pk-fx-sparks>i::before{top:auto;bottom:-6px;width:calc(4px*var(--s));height:calc(4px*var(--s));border-radius:50%;box-shadow:0 0 6px 2px var(--c);animation-duration:.9s}
+@keyframes pkFxRise{0%{transform:translateY(0);opacity:0}10%{opacity:1}70%{opacity:.8}100%{transform:translateY(-60%);opacity:0}}
+/* uusaasta: ühekordne konfetti */
+#plakatView .pk-fx-ny>i{animation:pkFxFall var(--t) cubic-bezier(.3,.1,.6,1) var(--d) 1 both}
+#plakatView .pk-fx-ny>i::before{width:calc(7px*var(--s));height:calc(11px*var(--s));border-radius:1px;animation:pkFxTumble .9s linear var(--d) infinite}
+@keyframes pkFxTumble{from{transform:translateX(calc(-6px*var(--w))) rotate3d(1,.4,.2,0deg)}to{transform:translateX(calc(6px*var(--w))) rotate3d(1,.4,.2,360deg)}}
+/* vana-aasta õhtu: ilutulestik (pauk = 12 kiirt + sähvatus keskel; kordub oma tsükliga, 23–24 tihedam) */
+#plakatView .pk-fx-nye>b{position:absolute;left:var(--x);top:var(--y);width:0;height:0}
+#plakatView .pk-fx-nye>b::before{content:'';position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 14px 6px hsl(var(--h) 95% 70%);opacity:0;animation:pkFxFlash var(--t) ease-out var(--d) infinite}
+#plakatView .pk-fx-nye>b>i{position:absolute;left:-2px;top:-2px;width:4px;height:4px;border-radius:50%;background:hsl(var(--h) 95% 62%);box-shadow:0 0 6px 1px hsl(var(--h) 95% 62%);opacity:0;animation:pkFxBurst var(--t) cubic-bezier(.15,.7,.3,1) var(--d) infinite}
+@keyframes pkFxBurst{0%{transform:rotate(var(--a)) translateX(0) scale(1.2);opacity:0}2%{opacity:1}14%{transform:rotate(var(--a)) translateX(var(--r)) scale(.9);opacity:1}24%,100%{transform:rotate(var(--a)) translateX(calc(var(--r)*1.12)) scale(.35);opacity:0}}
+@keyframes pkFxFlash{0%{transform:scale(0);opacity:0}2%{transform:scale(1.3);opacity:1}9%,100%{transform:scale(.4);opacity:0}}
+@media (prefers-reduced-motion:reduce){
+ #plakatView .pk-fx>i,#plakatView .pk-fx>i::before{animation:none}
+ #plakatView .pk-fx>i{transform:translateY(calc(var(--p)*85% + 26px))}
+ #plakatView .pk-fx-nye,#plakatView .pk-fx-ny,#plakatView .pk-fx-sparks{display:none}
+}
 /* Inimesed (genereeritud work/people.json põhjal) */
 .saved-person.person-eia{background:linear-gradient(135deg,#fde047,#f59e0b);color:#422c00;box-shadow:0 3px 10px rgba(245,158,11,0.35)}
 .chip-eia{--chip:#f59e0b;--chip-bg:linear-gradient(135deg,#fde047,#f59e0b)}
@@ -2905,6 +2947,98 @@ function plakatMonthPage(view,pager,week,dots,items,today){
  const l1=document.createElement('div');l1.className='pk-wline';const t1=document.createElement('span');t1.textContent=calMonthLabel(today.slice(0,7)).split(' ')[0].toLowerCase()+' · '+mine+' üritust';l1.append(t1);wl.append(l1);
  stripe.append(wl);stripe.onclick=()=>{view.classList.remove('week-open');pager.scrollTo({left:(pager.children.length-1)*pager.clientWidth,behavior:'smooth'});};week.append(stripe);
 }
+// === PÜHADE KAUNISTUS (Plakat, Jüri soov 4.12) === Riigipühade ja vana-aasta päeva kerge animatsioon Ülevaate päevaplokil ja päevalehel.
+// Teema tuleb kuupäevast (calendar.js eeHolidays, ka liikuvad pühad): jõulud 24.–26.12 lumi, 31.12 ilutulestik (23–24 tihedam),
+// 1.1 ühekordne konfetti, 24.02 ja 20.08 kuupäeva teine number sinimustvalge (langevad lipud ja pael olid liiga palju), lihavõtted munad, 1.5 ja nelipühad õielehed,
+// 23.–24.06 lõkkesädemed. Suur reede jääb meelega ilma. Kiht on sisu taga (isolation), aria-hidden, puudutusi ei püüa;
+// liigub ainult CSS-iga (transform/opacity). Vähendatud liikumisel: lumi/munad/lehed paigal, sädemed/ilutulestik/konfetti puuduvad.
+const PK_FX_ONCE=new Set();
+function plakatHolidayTheme(date){
+ if(typeof date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(date))return '';
+ const md=date.slice(5);
+ if(md==='12-31')return 'nye';
+ const name=typeof eeHolidays==='function'?eeHolidays(+date.slice(0,4)).get(date)||'':'';
+ if(!name)return '';
+ if(md==='01-01')return 'ny';
+ if(/jõulu/i.test(name))return 'xmas';
+ if(md==='02-24'||md==='08-20')return 'flag';
+ if(/Ülestõusmis/.test(name))return 'easter';
+ if(md==='05-01'||/Nelipüha/.test(name))return 'petals';
+ if(md==='06-23'||md==='06-24')return 'sparks';
+ return '';
+}
+// Kordumatu, aga iga joonistusega sama "juhuslikkus" (sama päev näeb alati ühtemoodi välja).
+function pkFxRnd(i,k){const x=Math.sin(i*12.9898+k*78.233)*43758.5453;return x-Math.floor(x);}
+const PK_FX_SPEC={
+ xmas:{n:14,t:[9,15],cols:['#fff']},
+ easter:{n:7,t:[12,18],cols:['#ffd1dc','#c9f2c7','#fff1a8','#cfe3ff','#e6d3ff','#ffd8b0']},
+ petals:{n:12,t:[9,14],cols:['#ffd0e0','#fff','#ffb8cf','#ffe4ee']},
+ sparks:{n:14,t:[3,6],cols:['#ffb703','#ff7a00','#ffd166','#ff5400']},
+ ny:{n:26,t:[2.6,4],cols:['#ffd166','#ef476f','#06d6a0','#118ab2','#fff','#c77dff']}
+};
+// host = Ülevaate päevaplokk (.ph-a/.ph-b) või päevaleht (.pk-page); date = selle päev; clock = "HH:MM" ainult tänase päeva puhul.
+function plakatHolidayFx(host,date,clock){
+ if(!host||typeof document==='undefined'||typeof document.createElement!=='function')return;
+ const theme=plakatHolidayTheme(date),late=theme==='nye'&&/^23:/.test(String(clock||''));
+ const key=theme?theme+(late?'-late':'')+'|'+date:'';
+ // 24.02 ja 20.08: kihti pole, kuupäeva teine number (.ph-sn / .pk-num) oma span-iks (pk-tri), millel kitsas sinimustvalge vöö.
+ // Päevaploki sisu joonistatakse 30 s tagant uuesti, seega kontroll igal kutsel. Ainult siis, kui näidatud number ongi selle päeva oma (õhtul näitab plokk homset).
+ const num=(host.querySelector&&(host.querySelector('.ph-sn')||host.querySelector('.pk-num')))||null;
+ const text=num?[...(num.childNodes||[])].find(node=>node.nodeType===3&&/\d/.test(node.textContent)):null;
+ if(num&&text){
+  const tri=[...(num.children||[])].find(node=>String(node.className||'')==='pk-tri')||null;
+  const shown=(text.textContent+(tri?tri.textContent:'')).trim(),ok=theme==='flag'&&shown.length===2&&+shown===+date.slice(8,10);
+  if(ok&&!tri){const span=document.createElement('span');span.className='pk-tri';span.textContent=shown.slice(1);text.textContent=shown.slice(0,1);
+   num.insertBefore(span,text.nextSibling||null);}
+  else if(!ok&&tri){text.textContent=shown;tri.remove();}
+ }
+ let layer=null;
+ try{layer=[...(host.children||[])].find(node=>String(node.className||'').split(' ').includes('pk-fx'))||null;}catch(_){}
+ if(layer&&layer.dataset&&layer.dataset.key===key)return;
+ if(layer)layer.remove();
+ if(!theme||theme==='flag'){if(host.classList)host.classList.remove('pk-fx-host');return;}
+ // Uusaasta konfetti: üks puhang seansis (päevaplokk ja päevaleht eraldi), mitte iga värskendusega; ootab (pk-fx-wait), kuni see koht on ees (pkFxWake).
+ const once=theme==='ny'?(String(host.className||'').includes('pk-page')?'page':'home')+date:'';
+ if(once&&PK_FX_ONCE.has(once))return;
+ layer=document.createElement('div');layer.className='pk-fx pk-fx-'+theme+(late?' pk-fx-late':'')+(once?' pk-fx-wait':'');if(once)layer.dataset.once=once;
+ layer.dataset.key=key;layer.setAttribute('aria-hidden','true');
+ const piece=(tag,vars)=>{const node=document.createElement(tag);Object.keys(vars).forEach(k=>node.style.setProperty(k,vars[k]));layer.append(node);return node;};
+ if(theme==='nye'){
+  // Ilutulestik: iga pauk = 12 kiirt; kordub oma tsükliga (esimesed kohe avamisel), kell 23–24 kaks korda rohkem pauke.
+  const bursts=late?6:3;
+  for(let b=0;b<bursts;b++){
+   const t=late?4+pkFxRnd(b,4)*3:7+pkFxRnd(b,4)*5;
+   const burst=piece('b',{'--x':(12+pkFxRnd(b,1)*76).toFixed(1)+'%','--y':(14+pkFxRnd(b,2)*44).toFixed(1)+'%','--t':t.toFixed(2)+'s',
+    '--d':(b*0.55+pkFxRnd(b,3)*0.4).toFixed(2)+'s','--h':String(Math.round(pkFxRnd(b,5)*360)),'--r':Math.round(34+pkFxRnd(b,6)*26)+'px'});
+   for(let k=0;k<12;k++){const ray=document.createElement('i');ray.style.setProperty('--a',(k*30+pkFxRnd(b,7)*20).toFixed(0)+'deg');burst.append(ray);}
+  }
+ }else{
+  const spec=PK_FX_SPEC[theme],once=theme==='ny';
+  for(let i=0;i<spec.n;i++){
+   const t=spec.t[0]+pkFxRnd(i,3)*(spec.t[1]-spec.t[0]);
+   piece('i',{'--x':(pkFxRnd(i,1)*100).toFixed(1)+'%','--s':(0.6+pkFxRnd(i,2)*0.8).toFixed(2),'--t':t.toFixed(2)+'s',
+    // Kestvad teemad algavad "keskelt" (negatiivne viide), et kiht poleks avamisel tühi; konfetti algab kohe.
+    '--d':(once?pkFxRnd(i,4)*0.6:-pkFxRnd(i,4)*t).toFixed(2)+'s','--p':pkFxRnd(i,5).toFixed(2),
+    '--c':spec.cols?spec.cols[i%spec.cols.length]:'#fff','--w':(pkFxRnd(i,6)*2-1).toFixed(2)});
+  }
+ }
+ if(host.classList)host.classList.add('pk-fx-host');
+ host.append(layer);
+}
+// Ühekordne puhang algab alles siis, kui tema koht on nähtav: päevaleht = praegune pagerileht ja Ülevaade suletud; päevaplokk = Ülevaade avatud.
+// Kutsutakse pagerilehe vahetusel ja Ülevaate avamisel/sulgemisel (plakat-render.js sync).
+function pkFxWake(view){
+ if(!view||typeof view.querySelectorAll!=='function')return;
+ const open=view.classList.contains('week-open'),pager=view.querySelector('.pk-pager');
+ const index=pager?Math.round(pager.scrollLeft/Math.max(1,pager.clientWidth)):-1;
+ view.querySelectorAll('.pk-fx-wait').forEach(layer=>{
+  const host=layer.parentNode,page=String(host&&host.className||'').includes('pk-page');
+  if(!(page?!open&&pager&&pager.children[index]===host:open))return;
+  const once=layer.dataset.once||'';if(PK_FX_ONCE.has(once)){layer.remove();return;}
+  PK_FX_ONCE.add(once);layer.classList.remove('pk-fx-wait');
+  if(typeof setTimeout==='function')setTimeout(()=>{if(layer.parentNode)layer.remove();},6000);
+ });
+}
 // Plakati päevalehed: teemanupp, alumise menüü Pere-nupp, renderPlakat (päevad + hilisemad päevad + Kuu leht pagerisse).
 // Teemanupp (automaatne / hele / tume) ülaribal: kasutab päises olevat olemasolevat nuppu, ikoon näitab praegust valikut.
 function plakatThemeButton(){
@@ -2979,6 +3113,8 @@ function renderPlakat(){
    g.tasks.forEach(item=>list.append(plakatRow(item,'task',day,today)));
   }
   page.append(top,num,st,list);pager.append(page);
+  // Pühade kaunistus (plakat-holiday.js); kell ainult tänasel lehel (31.12 kell 23–24 tihedam ilutulestik).
+  if(typeof plakatHolidayFx==='function')plakatHolidayFx(page,day,i===0?now:'');
   if(!near)continue;
   const dot=document.createElement('button');dot.type='button';dot.textContent=name.charAt(0).toUpperCase();dot.setAttribute('aria-label',name+' '+(+day.slice(8,10)));dot.onclick=()=>pager.scrollTo({left:i*pager.clientWidth,behavior:'smooth'});dots.append(dot);
   const stripe=document.createElement('button');stripe.type='button';stripe.style.setProperty('--c',color);stripe.style.setProperty('--on',ink);
@@ -3002,7 +3138,7 @@ function renderPlakat(){
    try{const pos=pager.scrollLeft/Math.max(1,pager.clientWidth),i0=Math.floor(pos),t=pos-i0,A=pager.children[i0],B=pager.children[i0+1];
     if(A&&B&&t>0.02&&t<0.98){const a=pkRgbOf(plakatPageColors(A)[0]),b=pkRgbOf(plakatPageColors(B)[0]);if(a&&b)c=pkMix(a,b,t);
      const sa=pkRgbOf(getComputedStyle(A).backgroundColor),sb=pkRgbOf(getComputedStyle(B).backgroundColor);if(sa&&sb&&typeof window.pereStatusSet==='function')window.pereStatusSet(pkMix(sa,sb,t));}}catch(_){}
-   root.setProperty('--pk-c',c);root.setProperty('--pk-on',on);}plakatNav(view);};
+   root.setProperty('--pk-c',c);root.setProperty('--pk-on',on);}plakatNav(view);if(typeof pkFxWake==='function')pkFxWake(view);};
  pager.addEventListener('scroll',sync);
  // Teema vahetusel (nupp või süsteem) arvuta nupu värv uuesti (Kuu lehe värv sõltub teemast). Üks kuulaja kogu äpi peale.
  if(!window.pkThemeObs){const again=()=>{const p=document.querySelector('#plakatView .pk-pager');if(p)setTimeout(()=>p.dispatchEvent(new Event('scroll')),30);};
@@ -3010,7 +3146,7 @@ function renderPlakat(){
   try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',again);}catch(_){}}
  // Tagasi Ülevaatesse: endine üleminek (kogu Ülevaade libiseb ühes tükis alt üles). Eraldi kaartide tõus (ph-return) proovitud 24.11 ja tagasi rullitud:
  // vahepeal paistsid pool tänast ja pool vaadatud päeva / liiga palju tõmblemist. ph-return CSS eemaldatud koristusel 24.11.
- new MutationObserver(()=>{plakatHomeOpen=view.classList.contains('week-open');if(plakatHomeOpen&&typeof pkNav!=='undefined')pkNav.drop('day');plakatNav(view);plakatHomeSync(view,pager);}).observe(view,{attributes:true,attributeFilter:['class']});
+ new MutationObserver(()=>{plakatHomeOpen=view.classList.contains('week-open');if(typeof pkFxWake==='function')pkFxWake(view);if(plakatHomeOpen&&typeof pkNav!=='undefined')pkNav.drop('day');plakatNav(view);plakatHomeSync(view,pager);}).observe(view,{attributes:true,attributeFilter:['class']});
  // Muutmine: olemasolev muutmiskaart (peidetud ülevaates) tuuakse lehena plakati peale.
  if(overviewEditing){
   const card=overviewEventCards.get(overviewEditing.key)||overviewTaskCards.get(overviewEditing.key);
@@ -3363,6 +3499,9 @@ function plakatHome(view,pager,items,today){
   const ai=phDay(info.day);a.style.setProperty('--c',ai.color);a.style.setProperty('--on',ai.on);a.dataset.ink=ai.dark?'dark':'light';
   if(sel){phFill(bWrap,sel,'sel',today,items,n);const bi=phDay(sel);b.style.setProperty('--c',bi.color);b.style.setProperty('--on',bi.on);b.dataset.ink=bi.dark?'dark':'light';}
   zone.classList.toggle('b-open',!!sel);
+  // Pühade kaunistus päevaplokil (plakat-holiday.js); sama kiht jääb 30 s värskendustel alles, vahetub ainult päeva/teema muutudes.
+  // Õhtul näitab plokk homset, aga tänase püha kaunistus jääb (31.12 õhtul ilutulestik, mitte homne konfetti); tavapäeva õhtul homse püha eelvaade.
+  if(typeof plakatHolidayFx==='function'){const hm=n.slice(11,16),fxDay=plakatHolidayTheme(today)?today:info.day;plakatHolidayFx(a,fxDay,fxDay===today?hm:'');plakatHolidayFx(b,sel,sel===today?hm:'');}
   const num=String(+info.day.slice(8,10));
   tab.replaceChildren(phEl('b','',num),phEl('span','ph-tt2',phTabText(info,today,items,n)),phEl('span','','›'));
   const focus=sel||info.day,fi=phDay(focus);
@@ -4689,6 +4828,8 @@ function calHold(button,date,select){
  const cancel=()=>{if(timer){clearTimeout(timer);timer=null;}};
  button.addEventListener('pointerdown',event=>{fired=false;cancel();if(event.button>0||!calQuickAllowed(date))return;x=event.clientX;y=event.clientY;
   timer=setTimeout(()=>{timer=null;fired=true;try{if(navigator.vibrate)navigator.vibrate(12);}catch(_){}select();calQuickOpen(date);},CAL_HOLD_MS);});
+ // Aken avaneb taimeriga, kus iOS klaviatuuri ei näita; sõrme tõstmine on puudutus, siis fookus tekstiväljale → klaviatuur kohe üles.
+ ['pointerup','touchend'].forEach(type=>button.addEventListener(type,()=>{if(fired)calQuickFocus();}));
  button.addEventListener('pointermove',event=>{if(timer&&Math.hypot(event.clientX-x,event.clientY-y)>10)cancel();});
  ['pointerup','pointercancel','pointerleave'].forEach(type=>button.addEventListener(type,cancel));
  button.addEventListener('contextmenu',event=>{if(fired||timer)event.preventDefault();});
@@ -4698,6 +4839,7 @@ let calQuickDate='',calQuickPerson='';
 let calQuickBusy=false;
 // Täpi hüpe (Plakati Kuu leht): {date, before:{ev,tk,slugs}, ready:aeg}; ready pannakse, kui kõik kirjed on salvestatud (clearInputIfDone).
 let calQuickPop=null;
+function calQuickFocus(){const box=$('calQuick'),field=$('calQuickText');if(box&&!box.hidden&&field&&!field.disabled&&document.activeElement!==field&&field.focus)field.focus();}
 function calQuickClose(){if(calQuickBusy)return;const box=$('calQuick');if(box)box.hidden=true;}
 function calQuickSetBusy(on){
  calQuickBusy=on;const box=$('calQuick');if(!box)return;box.classList.toggle('working',on);
