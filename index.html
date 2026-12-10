@@ -4049,10 +4049,30 @@ function travelPosition_(){
  const geo=typeof navigator!=='undefined'&&navigator.geolocation;
  if(!geo||typeof geo.getCurrentPosition!=='function'){travelPos=false;travelPosAt=Date.now();return travelPos;}
  travelPosPending=true;
- const done=value=>{travelPosPending=false;travelPos=value;travelPosAt=Date.now();travelRefresh_();};
+ const done=value=>{travelPosPending=false;travelPos=value;travelPosAt=Date.now();travelReport_(value);travelRefresh_();};
  try{geo.getCurrentPosition(p=>done({lat:Math.round(p.coords.latitude*100)/100,lng:Math.round(p.coords.longitude*100)/100}),()=>done(false),{enableHighAccuracy:false,maximumAge:TRAVEL_POS_TTL,timeout:8000});}
  catch(_){done(false);}
  return undefined;
+}
+// „Aeg minna” push (PereLeave.gs): server arvestab väljumisaja telefoni viimasest asukohast. Saadetakse ainult siis, kui teated on
+// selles seadmes sees ja asukoha luba on juba antud (luba juurde ei küsita); äpi avamisel / esile tulles, kuni kord 30 min või kui asukoht muutus.
+function travelReport_(pos){
+ try{
+  if(!pos||!localStorage.getItem('pere-push-token')||typeof google==='undefined'||!google.script||!google.script.run)return;
+  const last=JSON.parse(localStorage.getItem('pere-leave-where')||'null');
+  if(last&&last.lat===pos.lat&&last.lng===pos.lng&&Date.now()-last.at<30*60*1000)return;
+  google.script.run.withSuccessHandler(()=>{try{localStorage.setItem('pere-leave-where',JSON.stringify({lat:pos.lat,lng:pos.lng,at:Date.now()}));}catch(_){}}).withFailureHandler(()=>{}).pereLeaveWhere({lat:pos.lat,lng:pos.lng});
+ }catch(_){}
+}
+function travelWake_(){
+ try{
+  if(!localStorage.getItem('pere-push-token')||!navigator.permissions||typeof navigator.permissions.query!=='function')return;
+  navigator.permissions.query({name:'geolocation'}).then(s=>{if(s&&s.state==='granted'){const pos=travelPosition_();if(pos)travelReport_(pos);}}).catch(()=>{});
+ }catch(_){}
+}
+if(typeof document!=='undefined'&&typeof document.addEventListener==='function'&&typeof setTimeout==='function'){
+ setTimeout(travelWake_,5000);
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')travelWake_();});
 }
 function travelMinutes(location){
  const loc=String(location||'').replace(/\s+/g,' ').trim().toLowerCase();if(!loc)return null;
