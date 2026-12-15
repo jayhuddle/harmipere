@@ -1679,6 +1679,11 @@ textarea::placeholder,input::placeholder{color:color-mix(in srgb,var(--muted) 88
 #plakatView .pk-month .pk-c.today b{color:var(--mac-on)}
 #plakatView .pk-month .pk-c.sel{box-shadow:inset 0 0 0 2px var(--mac)}
 #plakatView .pk-month .pk-c.today.sel{box-shadow:0 0 0 2px var(--mbg),0 0 0 4px var(--mac)}
+/* Pikk vajutus Kuu lehel (calendar.js calHold paneb .holding): rõngas joonistub päripäeva sõrme all 120 ms pärast ja on täis siis, kui kiirlisamine avaneb (450 ms). Lühike puudutus ei näita midagi. Pühkimine clip-path hulknurgaga (mitte @property, mis lisaks muutuja igale elemendile). */
+#plakatView .pk-month .pk-c.holding:before{content:"";position:absolute;inset:-3px;border:2.5px solid var(--mac);border-radius:13px;pointer-events:none;animation:pkHold .33s linear .12s both}
+@keyframes pkHold{0%{clip-path:polygon(50% 50%,50% -5%,50% -5%,50% -5%,50% -5%,50% -5%,50% -5%)}12.5%{clip-path:polygon(50% 50%,50% -5%,105% -5%,105% -5%,105% -5%,105% -5%,105% -5%)}37.5%{clip-path:polygon(50% 50%,50% -5%,105% -5%,105% 105%,105% 105%,105% 105%,105% 105%)}62.5%{clip-path:polygon(50% 50%,50% -5%,105% -5%,105% 105%,-5% 105%,-5% 105%,-5% 105%)}87.5%{clip-path:polygon(50% 50%,50% -5%,105% -5%,105% 105%,-5% 105%,-5% -5%,-5% -5%)}100%{clip-path:polygon(50% 50%,50% -5%,105% -5%,105% 105%,-5% 105%,-5% -5%,50% -5%)}}
+@media (prefers-reduced-motion:reduce){#plakatView .pk-month .pk-c.holding:before{opacity:0;animation:pkHoldOn .01s linear .44s forwards}}
+@keyframes pkHoldOn{from,to{opacity:1}}
 #plakatView .pk-month .pk-open{background:var(--mac);color:var(--mac-on)}
 #plakatView .pk-month .pk-dd i:not(.pk-tk){background:color-mix(in srgb,var(--mfg) 35%,transparent)}
 #plakatView .pk-month .pk-dd i.pk-eia{background:var(--pd-eia)}#plakatView .pk-month .pk-dd i.pk-otto{background:var(--pd-otto)}#plakatView .pk-month .pk-dd i.pk-elle{background:var(--pd-elle)}
@@ -3098,7 +3103,7 @@ function renderPlakat(){
   const st=document.createElement('div');st.className='pk-st';
   const diff=Math.round((Date.parse(day+'T12:00:00Z')-Date.parse(today+'T12:00:00Z'))/86400000);
   const rel=i===0?'TÄNA · '+now:i===1?'HOMME':i===2?'ÜLEHOMME':diff>=14?Math.round(diff/7)+' NÄDALAT PÄRAST':diff+' PÄEVA PÄRAST';
-  const off=calOff(day),offName=off.holiday||off.school;const left=document.createElement('span');left.textContent=rel+(offName?' · '+offName.toUpperCase():'');const badge=document.createElement('b');badge.textContent=total?total+' asja':'vaba';st.append(left,badge);
+  const off=calOff(day),offName=off.holiday||off.school;const left=document.createElement('span');left.textContent=rel+(offName?' · '+offName.toUpperCase():'');const badge=document.createElement('b');badge.textContent=total?total+(total===1?' asi':' asja'):'vaba';st.append(left,badge);
   if(near)plakatWxFill(wx,day,i===0?+now.slice(0,2):0);
   const list=document.createElement('div');list.className='pk-list';
   if(!total){
@@ -3282,7 +3287,7 @@ function phRowNode(entry,day,today,now){
  const row=phEl('div','ph-er'+(state==='past'?' past':'')+(hi?' hi':''));
  const r1=phEl('div','ph-r1'),time=phEl('time');
  if(entry.kind==='event'){time.textContent=item.time||'KOGU PÄEV';if(!item.time)time.className='tg';}
- else if(entry.kind==='late'){time.textContent='!';time.className='tg';}
+ else if(entry.kind==='late'){time.textContent='HILJA';time.className='tg';}
  else{time.textContent=item.deadline===today?'TÄNA':'TÄHTAEG';time.className='tg';}
  const text=phEl('span','ph-tx',phTitle(item));text.append(phPill(item));
  r1.append(time,text);row.append(r1);
@@ -3344,11 +3349,11 @@ function phFill(layer,day,mode,today,items,now){
  return {total:total,list:list};
 }
 function phTabText(home,today,items,now){
- if(home.mode==='eve')return 'Homseks valmis · '+(plakatItems(home.day,today,items).events.length+plakatItems(home.day,today,items).tasks.length)+' asja';
+ if(home.mode==='eve'){const n=plakatItems(home.day,today,items).events.length+plakatItems(home.day,today,items).tasks.length;return 'Homseks valmis · '+n+(n===1?' asi':' asja');}
  const events=plakatItems(today,today,items).events.filter(item=>item.time),run=events.find(item=>eventPhase(item,now)==='now'),next=events.find(item=>eventPhase(item,now)==='');
  if(run)return 'Käib praegu '+run.time+' '+run.title;
  if(next)return 'Kohe järgmine '+next.time+' '+next.title;
- const g=plakatItems(today,today,items);return 'Täna · '+(g.events.length+g.tasks.length+g.late.length)+' asja';
+ const g=plakatItems(today,today,items);{const n=g.events.length+g.tasks.length+g.late.length;return 'Täna · '+n+(n===1?' asi':' asja');}
 }
 // Päeva plakati sissetulek: number "lööb sisse", read ilmuvad ükshaaval (klass .ph-in kestab ~1 s).
 function phPageIn(page){
@@ -3511,7 +3516,7 @@ function plakatHome(view,pager,items,today){
   for(let i=0;i<7;i++){
    const day=addDays(today,i),di=phDay(day),g=plakatItems(day,today,items),all=[...g.events,...g.tasks,...(i===0?g.late:[])];
    const chip=phEl('button','ph-ch'+(all.length?'':' free0')+(i===0?' td':'')+(day===focus?' sel':''));chip.type='button';chip.style.setProperty('--c',di.color);chip.style.setProperty('--on',di.on);chip.style.setProperty('--r',String(i));
-   chip.setAttribute('aria-label',di.name+' '+(+day.slice(8,10))+(all.length?', '+all.length+' asja':', vaba'));
+   chip.setAttribute('aria-label',di.name+' '+(+day.slice(8,10))+(all.length?', '+all.length+(all.length===1?' asi':' asja'):', vaba'));
    chip.append(phEl('small','',di.letter),phEl('b','',String(+day.slice(8,10))));
    const dots=phEl('span','ph-dots');[...new Set(all.map(phSlug))].slice(0,3).forEach(slug=>dots.append(phEl('i','pk-'+slug)));
    if(g.tasks.length||(i===0&&g.late.length))dots.append(phEl('i','t'));
@@ -4845,9 +4850,10 @@ function calQuickText(date,text){const [y,m,d]=date.split('-').map(Number);retur
 function calHold(button,date,select){
  let timer=null,x=0,y=0,fired=false;
  if(!button.addEventListener)return ()=>false;
- const cancel=()=>{if(timer){clearTimeout(timer);timer=null;}};
+ const cancel=()=>{if(timer){clearTimeout(timer);timer=null;}if(button.classList)button.classList.remove('holding');};
  button.addEventListener('pointerdown',event=>{fired=false;cancel();if(event.button>0||!calQuickAllowed(date))return;x=event.clientX;y=event.clientY;
-  timer=setTimeout(()=>{timer=null;fired=true;try{if(navigator.vibrate)navigator.vibrate(12);}catch(_){}select();calQuickOpen(date);},CAL_HOLD_MS);});
+  if(button.classList)button.classList.add('holding');
+  timer=setTimeout(()=>{timer=null;fired=true;if(button.classList)button.classList.remove('holding');try{if(navigator.vibrate)navigator.vibrate(12);}catch(_){}select();calQuickOpen(date);},CAL_HOLD_MS);});
  // Aken avaneb taimeriga, kus iOS klaviatuuri ei näita; sõrme tõstmine on puudutus, siis fookus tekstiväljale → klaviatuur kohe üles.
  ['pointerup','touchend'].forEach(type=>button.addEventListener(type,()=>{if(fired)calQuickFocus();}));
  button.addEventListener('pointermove',event=>{if(timer&&Math.hypot(event.clientX-x,event.clientY-y)>10)cancel();});
