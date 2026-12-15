@@ -1452,8 +1452,9 @@ textarea::placeholder,input::placeholder{color:color-mix(in srgb,var(--muted) 88
 :root[data-scheme="dark"] #plakatView{--pd-pere:#cdb8ff}:root[data-scheme="dark"] #plakatView .pk-month{--pd-pere:#b393ff}
 #plakatView .pk-dd{display:flex;gap:3px;height:6px;align-items:center}
 /* Kiirlisamise täpi hüpe: uus täpp kukub ülevalt oma päevale ja põrkab (plakat-month.js plakatPopDots). */
-@keyframes pkDotPop{0%{transform:translateY(-16px) scale(.2);opacity:0}45%{transform:translateY(1px) scale(1.7);opacity:1}65%{transform:translateY(-3px) scale(.85)}82%{transform:translateY(0) scale(1.15)}100%{transform:none}}
-#plakatView .pk-dd .pk-pop{animation:pkDotPop .75s cubic-bezier(.2,.9,.3,1) .45s both}
+/* Vedru (linear() = summutatud vedru, ζ .36): täpp kukub ja põrkab ~30% üle; vana brauser kasutab eelmist kõverat. */
+@keyframes pkDotPop{0%{transform:translateY(-16px) scale(.2);opacity:0}30%{opacity:1}100%{transform:none;opacity:1}}
+#plakatView .pk-dd .pk-pop{animation:pkDotPop .8s cubic-bezier(.2,.9,.3,1) .45s both;animation-timing-function:linear(0,0.088,0.303,0.575,0.844,1.064,1.214,1.287,1.293,1.248,1.174,1.092,1.016,0.959,0.924,0.912,0.917,0.935,0.959,0.983,1.003,1.017,1.025,1.026,1.023,1.016,1.009,1.002,0.997,0.994,0.992,0.993,0.994,0.996,0.998,1,1)}
 @media (prefers-reduced-motion:reduce){#plakatView .pk-dd .pk-pop{animation:none}}
 #plakatView .pk-dd i{width:6px;height:6px;border-radius:50%;display:block;background:#bbb}
 #plakatView .pk-dd i.pk-eia,#plakatView .pk-lg.pk-eia{background:var(--pd-eia)}#plakatView .pk-dd i.pk-otto,#plakatView .pk-lg.pk-otto{background:var(--pd-otto)}#plakatView .pk-dd i.pk-elle,#plakatView .pk-lg.pk-elle{background:var(--pd-elle)}#plakatView .pk-dd i.pk-pere,#plakatView .pk-lg.pk-pere{background:var(--pd-pere)}
@@ -1857,15 +1858,16 @@ textarea::placeholder,input::placeholder{color:color-mix(in srgb,var(--muted) 88
 
 /* Plakat 23.11 (Jüri valis 3–5).
    3) Tehtud-tunne: ring/ruut "hüppab" ja linnuke joonistub, pealkiri tuhmub (klass pk-justdone + --pkd, plakat.js plakatJustDone). */
-@keyframes pkChkPop{0%{transform:scale(.62)}55%{transform:scale(1.18)}100%{transform:scale(1)}}
+/* Vedru (ζ .42): linnuke/ring kasvab .62 → 1 ja vetrub ~23% üle. */
+@keyframes pkChkPop{0%{transform:scale(.62)}100%{transform:scale(1)}}
 @keyframes pkChkDraw{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
 @keyframes pkRingDraw{from{stroke-dashoffset:22}to{stroke-dashoffset:0}}
 @keyframes pkDoneFade{from{opacity:1}to{opacity:.5}}
-#plakatView .pk-li.pk-justdone .pk-chk{animation:pkChkPop .42s cubic-bezier(.3,1.5,.5,1) both;animation-delay:var(--pkd,0ms)}
+#plakatView .pk-li.pk-justdone .pk-chk{animation:pkChkPop .6s cubic-bezier(.3,1.5,.5,1) both;animation-timing-function:linear(0,0.085,0.289,0.543,0.792,0.997,1.139,1.215,1.233,1.209,1.159,1.099,1.042,0.995,0.964,0.949,0.946,0.953,0.965,0.979,0.992,1.002,1.009,1.012,1.013,1.011,1.008,1.005,1.002,0.999,1);animation-delay:var(--pkd,0ms)}
 #plakatView .pk-li.pk-justdone .pk-chk svg{opacity:1;transition:none}
 #plakatView .pk-li.pk-justdone .pk-chk svg path{stroke-dasharray:24;animation:pkChkDraw .32s ease-out both;animation-delay:calc(var(--pkd,0ms) + 90ms)}
 #plakatView .pk-li.pk-justdone h3{animation:pkDoneFade .4s ease-out both;animation-delay:calc(var(--pkd,0ms) + 150ms)}
-#plakatView .ph-tk.pk-justdone .ph-ring{animation:pkChkPop .42s cubic-bezier(.3,1.5,.5,1) both;animation-delay:var(--pkd,0ms)}
+#plakatView .ph-tk.pk-justdone .ph-ring{animation:pkChkPop .6s cubic-bezier(.3,1.5,.5,1) both;animation-timing-function:linear(0,0.085,0.289,0.543,0.792,0.997,1.139,1.215,1.233,1.209,1.159,1.099,1.042,0.995,0.964,0.949,0.946,0.953,0.965,0.979,0.992,1.002,1.009,1.012,1.013,1.011,1.008,1.005,1.002,0.999,1);animation-delay:var(--pkd,0ms)}
 #plakatView .ph-tk.pk-justdone .ph-ring circle{transition:none}
 #plakatView .ph-tk.pk-justdone .ph-ring path{transition:none;animation:pkRingDraw .32s ease-out both;animation-delay:calc(var(--pkd,0ms) + 90ms)}
 @media (prefers-reduced-motion:reduce){#plakatView .pk-justdone,#plakatView .pk-justdone *{animation:none!important}}
@@ -2365,6 +2367,37 @@ $('themeToggle').onclick=()=>{
 // Animatsioonid: lehevahetus, kiipidega filtreerimine, märgi põrge, tehtud ülesande lahkumine, salvestamise "lend" Pere nupu poole.
 // Kõik lülituvad välja, kui seadmes on "vähenda liikumist"; kui brauser View Transitions'it ei toeta, toimub muutus lihtsalt ilma animatsioonita.
 function reducedMotion(){return typeof window!=='undefined'&&typeof window.matchMedia==='function'&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;}
+// Ühtne värinakeel: tick = lävi ületatud (libistus/tõmme valmis), hold = pikk vajutus, ok = tehtud/salvestatud, err = viga (kaks lööki).
+const PERE_HAPTIC={tick:8,hold:12,ok:18,err:[14,70,14]};
+function pereHaptic(kind){try{if(typeof navigator!=='undefined'&&navigator.vibrate&&PERE_HAPTIC[kind])navigator.vibrate(PERE_HAPTIC[kind]);}catch(_){}}
+// Plakat: leht sulgub sõrmega tõmmates sinna, kust ta tuli (kiirlisamine alla, otsing üles). Tekstikastist ja otsingutulemustest (kerimine) tõmme ei alga.
+// Lävi 80 px või kiire tõmme > 30 px; muidu vetrub tagasi. close() võib keelduda (nt töötlemise ajal), siis leht jääb.
+const PK_SWIPE_BACK='linear(0,0.081,0.266,0.484,0.69,0.857,0.976,1.05,1.086,1.095,1.085,1.067,1.047,1.027,1.012,1.001,0.995,0.992,0.991,0.992,1)';
+function pkSwipeClose(sheet,scrim,dir,close,can){
+ if(!sheet||!sheet.addEventListener||sheet.dataset.swipeClose)return;sheet.dataset.swipeClose='1';
+ const sign=dir==='up'?-1:1;let y0=null,t0=0,d=0,past=false;
+ const plakat=()=>typeof document!=='undefined'&&document.documentElement.dataset.plakat==='1';
+ const reset=()=>{sheet.style.transition='';sheet.style.transform='';sheet.style.opacity='';if(scrim){scrim.style.transition='';scrim.style.opacity='';}};
+ const back=()=>{sheet.style.transition='transform .34s '+PK_SWIPE_BACK;sheet.style.transform='translateY(0)';if(scrim){scrim.style.transition='opacity .2s ease';scrim.style.opacity='';}setTimeout(reset,350);};
+ sheet.addEventListener('touchstart',event=>{y0=null;if(!plakat()||event.touches.length!==1||(can&&!can())||(event.target.closest&&event.target.closest('textarea,select,.search-results')))return;y0=event.touches[0].clientY;t0=Date.now();d=0;past=false;},{passive:true});
+ sheet.addEventListener('touchmove',event=>{
+  if(y0===null)return;d=Math.max(0,(event.touches[0].clientY-y0)*sign);if(d<6)return;
+  sheet.style.transition='none';sheet.style.transform='translateY('+(sign*d)+'px)';
+  if(scrim)scrim.style.opacity=String(Math.max(0,1-d/300));
+  const over=d>80;if(over!==past){past=over;if(over)pereHaptic('tick');}
+  if(event.cancelable)event.preventDefault();
+ },{passive:false});
+ sheet.addEventListener('touchend',()=>{
+  if(y0===null)return;const dd=d,fast=dd/Math.max(1,Date.now()-t0)>0.6;y0=null;d=0;
+  if(dd<6){reset();return;}
+  if(dd>80||(fast&&dd>30)){
+   sheet.style.transition='transform .2s ease,opacity .2s ease';sheet.style.transform='translateY('+(sign*(dd+160))+'px)';sheet.style.opacity='0';
+   if(scrim){scrim.style.transition='opacity .2s ease';scrim.style.opacity='0';}
+   setTimeout(()=>{close();reset();},200);
+  }else back();
+ },{passive:true});
+ sheet.addEventListener('touchcancel',()=>{if(y0===null)return;y0=null;d=0;back();},{passive:true});
+}
 function canTransition(){return !reducedMotion()&&typeof document!=='undefined'&&typeof document.startViewTransition==='function';}
 // Märgi põrge: ainult siis, kui arv muutus (mitte esimesel näitamisel) ja märk on nähtav.
 function bumpNode(node){
@@ -2577,7 +2610,7 @@ function postponeTask(item){
  }
  function finish(s,dir){
   suppressUntil=performance.now()+700;
-  if(navigator.vibrate)navigator.vibrate(12);
+  pereHaptic('ok');
   // Programmiline ringi klõps ei tohi jääda summutaja alla; pärast toimingut summutame hiire/sõrme "järelklõpsu".
   const go=()=>{
    if(s.done)return;s.done=true;s.vis.clean(s);cleanCard(s);suppressUntil=0;
@@ -2611,7 +2644,7 @@ function postponeTask(item){
   const max=s.rect.width*.85;x=Math.max(-max,Math.min(max,x));
   s.dx=x;s.vis.move(s,x);
   const on=x!==0&&Math.abs(x)>=s.vis.thr(s);
-  if(on!==s.ready){s.ready=on;s.vis.ready(s,on);if(on&&navigator.vibrate)navigator.vibrate(8);}
+  if(on!==s.ready){s.ready=on;s.vis.ready(s,on);if(on)pereHaptic('tick');}
  },{capture:true,passive:false});
  function end(event){
   const s=st;if(!s||event.pointerId!==s.id)return;st=null;
@@ -2693,7 +2726,7 @@ function plakatItems(day,today,items){
 // Tehtud-tunne (Jüri 23.11): värskelt tehtuks märgitud rida (alla 0,9 s tagasi) saab klassi pk-justdone; uuesti joonistamisel jätkab animatsioon sealt,
 // kus pooleli (negatiivne viide --pkd). Märkimisel lühike vibratsioon (Android; iPhone ei toeta, siis vaikselt mitte midagi).
 function plakatJustDone(el,key){try{if(!completing.has(key))return;const ms=Date.now()-completing.get(key);if(ms>900)return;el.classList.add('pk-justdone');el.style.setProperty('--pkd',(-ms)+'ms');}catch(_){}}
-function plakatTick(item){try{if(item.status!=='Tehtud'&&!completing.has(item.key)&&navigator.vibrate)navigator.vibrate(18);}catch(_){}}
+function plakatTick(item){if(item.status!=='Tehtud'&&!completing.has(item.key)&&typeof pereHaptic==='function')pereHaptic('ok');}
 // Sujuv värvivahetus päevade libistamisel: kahe lehe värvi segu (hex/rgb → #rrggbb).
 function pkRgbOf(c){const s=String(c||'').trim();let m=s.match(/^#([0-9a-f]{6})$/i);if(m)return [0,2,4].map(i=>parseInt(m[1].substr(i,2),16));
  m=s.match(/^rgba?\(([^)]+)\)/);if(m){const p=m[1].split(/[\s,/]+/).filter(Boolean).map(Number);return p.length>3&&p[3]<.9?null:p.slice(0,3);}
@@ -3707,7 +3740,7 @@ function loadMail(collect=false){
 }
 $('refreshOverview').onclick=loadOverview;
 $('tasksToggle').onclick=()=>{const collapsed=$('tasksSection').classList.toggle('collapsed');$('tasksToggle').setAttribute('aria-expanded',String(!collapsed));};$('overviewPerson').onchange=renderOverview;$('showDone').onchange=renderOverview;
-function overviewStatus(message,error=false){$('overviewStatus').textContent=message;$('overviewStatus').classList.toggle('error',error);}
+function overviewStatus(message,error=false){$('overviewStatus').textContent=message;$('overviewStatus').classList.toggle('error',error);if(error&&typeof pereHaptic==='function')pereHaptic('err');}
 function loadOverview(){
  if(overviewLoading)return;
  if(!window.google?.script?.run){overviewStatus('Salvestatud info avaneb Apps Scripti veebirakenduses.',true);return;}
@@ -4853,7 +4886,7 @@ function calHold(button,date,select){
  const cancel=()=>{if(timer){clearTimeout(timer);timer=null;}if(button.classList)button.classList.remove('holding');};
  button.addEventListener('pointerdown',event=>{fired=false;cancel();if(event.button>0||!calQuickAllowed(date))return;x=event.clientX;y=event.clientY;
   if(button.classList)button.classList.add('holding');
-  timer=setTimeout(()=>{timer=null;fired=true;if(button.classList)button.classList.remove('holding');try{if(navigator.vibrate)navigator.vibrate(12);}catch(_){}select();calQuickOpen(date);},CAL_HOLD_MS);});
+  timer=setTimeout(()=>{timer=null;fired=true;if(button.classList)button.classList.remove('holding');if(typeof pereHaptic==='function')pereHaptic('hold');select();calQuickOpen(date);},CAL_HOLD_MS);});
  // Aken avaneb taimeriga, kus iOS klaviatuuri ei näita; sõrme tõstmine on puudutus, siis fookus tekstiväljale → klaviatuur kohe üles.
  ['pointerup','touchend'].forEach(type=>button.addEventListener(type,()=>{if(fired)calQuickFocus();}));
  button.addEventListener('pointermove',event=>{if(timer&&Math.hypot(event.clientX-x,event.clientY-y)>10)cancel();});
@@ -4872,7 +4905,7 @@ function calQuickSetBusy(on){
  $('calQuickText').disabled=on;[...$('calQuickPeople').children].forEach(c=>c.disabled=on);
  const go=$('calQuickGo');go.disabled=on;go.innerHTML=on?'<span class="busy-sparks"><i></i><i></i><i></i></span>Töötlen…':'Lisa';
 }
-function calQuickError(text){const node=$('calQuickErr');node.textContent=text||'';node.hidden=!text;}
+function calQuickError(text){const node=$('calQuickErr');node.textContent=text||'';node.hidden=!text;if(text&&typeof pereHaptic==='function')pereHaptic('err');}
 function calQuickOpen(date){
  if(!calQuickAllowed(date))return;
  let box=$('calQuick');
@@ -4888,6 +4921,7 @@ function calQuickOpen(date){
   field.addEventListener('input',()=>box.classList.toggle('ready',!!field.value.trim()));
   form.append(head,field,el('div',{id:'calQuickPeople',className:'person-chips'},{role:'group','aria-label':'Kelle kohta'}),el('p',{id:'calQuickErr',className:'cal-quick-err',hidden:true},{role:'alert'}),el('button',{type:'submit',id:'calQuickGo',className:'cal-quick-go',textContent:'Lisa'}));
   box.append(scrim,form);document.body.append(box);
+  if(typeof pkSwipeClose==='function')pkSwipeClose(form,scrim,'down',calQuickClose,()=>!calQuickBusy);
  }
  if(calQuickDate!==date){$('calQuickText').value='';calQuickPerson='';box.classList.remove('ready');}
  calQuickDate=date;$('calQuickTitle').textContent='Lisa · '+shortDay(date);calQuickPeople();calQuickError('');
@@ -5027,6 +5061,7 @@ function revealItem(key){
  }
  focusItemKey(key);
 }
+if(typeof pkSwipeClose==='function')pkSwipeClose($('searchSheet'),$('searchScrim'),'up',closeSearch);
 $('searchButton').onclick=openSearch;$('searchClose').onclick=closeSearch;$('searchScrim').onclick=closeSearch;
 $('searchInput').oninput=renderSearch;
 $('searchInput').onkeydown=event=>{if(event.key==='Enter'){event.preventDefault();const first=$('searchResults').children.find?$('searchResults').children.find(node=>node.className&&node.className.indexOf('search-row')===0):$('searchResults').querySelector('.search-row');if(first&&first.onclick)first.onclick();}};
@@ -5048,7 +5083,7 @@ $('searchInput').onkeydown=event=>{if(event.key==='Enter'){event.preventDefault(
   if(scrolledInside(target))return true;
   const login=document.getElementById('loginOverlay');if(login&&!login.hidden)return true;
   if(document.getElementById('splash'))return true;
-  const tag=target&&target.closest?target.closest('textarea,select,input,details,.editing,#personChips'):null;return !!tag;
+  const tag=target&&target.closest?target.closest('textarea,select,input,details,.editing,#personChips,.cal-quick'):null;return !!tag;
  };
  function place(dist){node.style.transform='translateY('+(dist-60)+'px)';node.style.opacity=String(Math.min(1,dist/40));icon().style.transform='rotate('+Math.min(180,Math.round(dist/THRESH*180))+'deg)';}
  function reset(){node.classList.add('anim');node.classList.remove('ready','spin');node.style.transform='translateY(-60px)';node.style.opacity='0';icon().style.transform='';setTimeout(()=>node.classList.remove('anim'),300);}
@@ -5069,7 +5104,7 @@ $('searchInput').onkeydown=event=>{if(event.key==='Enter'){event.preventDefault(
   if(dy<=0||!atTop()||scrolledInside(event.target)){if(tracking){tracking=false;ready=false;reset();}startY=null;return;}
   tracking=true;pull=Math.min(MAX,dy*0.5);node.classList.remove('anim');place(pull);
   const nowReady=pull>=THRESH;
-  if(nowReady!==ready){ready=nowReady;node.classList.toggle('ready',ready);if(ready&&typeof navigator!=='undefined'&&navigator.vibrate)navigator.vibrate(8);}
+  if(nowReady!==ready){ready=nowReady;node.classList.toggle('ready',ready);if(ready&&typeof pereHaptic==='function')pereHaptic('tick');}
   if(event.cancelable)event.preventDefault();
  },{passive:false});
  document.addEventListener('touchend',()=>{
@@ -5130,7 +5165,7 @@ if(typeof setInterval==='function')setInterval(()=>{if(document.visibilityState=
 function offlineNote(){return 'Ühendus puudub. Märge saadetakse, kui ühendus taastub.';}
 function cacheOverview(){if(savedOverview&&typeof writeCache==='function')writeCache('pere-overview',savedOverview);}
 if(typeof window!=='undefined')window.pereOutboxSent=()=>{if(typeof loadOverview==='function')loadOverview();};
-function status(text, error=false){updateRefine();$('status').textContent=text;$('status').classList.toggle('error',error);}
+function status(text, error=false){updateRefine();$('status').textContent=text;$('status').classList.toggle('error',error);if(error&&typeof pereHaptic==='function')pereHaptic('err');}
 function resetResult(){result=null;sourceSnapshot=null;$('results').hidden=true;$('cards').replaceChildren();}
 function setBusy(value){busy=value;['analyze','pick','camera','cameraFile','text','person','personOther','sourceDate','files'].forEach(id=>$(id).disabled=value);$('analyze').innerHTML=value?'<span class="busy-sparks"><i></i><i></i><i></i></span>Töötlen…':'Sisesta info'+"<svg class=\"enter-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4\"/><path d=\"m10 17 5-5-5-5\"/><path d=\"M15 12H3\"/></svg>";renderImages();}
 function sourcePerson(){return $('person').value==='__other__' ? $('personOther').value.trim() : $('person').value;}
@@ -5547,7 +5582,7 @@ function renderResult(){
    if(!updating){const task=paired?result.items[pairedTaskIndex]:null,empty=entry=>!String(entry&&entry.person||'').trim();if(empty(item)||(task&&empty(task))){state.textContent=empty(item)?'Vali, kelle kohta.':'Vali, kelle kohta ülesanne käib.';state.classList.add('error');return;}}
    save.disabled=true;state.textContent=updating?'Uuendan…':'Salvestan…';state.classList.remove('error');
    const runner=google.script.run.withSuccessHandler(res=>{const done=document.createElement('div');done.className='saved-confirm';savedText(done,'div',labels[item.kind],'kind');savedText(done,'h3',item.title||'(nimetu)');const line=document.createElement('p');line.className='saved-confirm-line';savedText(line,'strong',updating?'Uuendatud ✓':res.status==='duplicate'?'Juba olemas ✓':'Salvestatud ✓');line.append(document.createTextNode(' · '));const view=document.createElement('button');view.type='button';view.className='link-button';view.textContent='Ava ülevaates';view.onclick=()=>openSavedInOverview(item);line.append(view);done.append(line);if(res.message)savedText(done,'p',res.message,'hint');savedImages(done,res.imageUrls);if(updating&&res.item){Object.assign(existing,res.item);writeCache('pere-overview',savedOverview);renderOverview();loadOverview();}flyToPere(card);card.className='item item-saved';card.replaceChildren(done);clearInputIfDone();})
-    .withFailureHandler(e=>{state.textContent=e.message||'Salvestamine ebaõnnestus.';state.classList.add('error');save.disabled=false;});
+    .withFailureHandler(e=>{state.textContent=e.message||'Salvestamine ebaõnnestus.';state.classList.add('error');save.disabled=false;if(typeof pereHaptic==='function')pereHaptic('err');});
    if(updating){const now=matchChanges(item,existing);if(!now.count){state.textContent='Muutusi pole: kõik väljad on juba samad.';state.classList.add('error');save.disabled=false;return;}runner.pereUpdateSaved({key:existing.key,changes:now.payload});}else if(paired)runner.pereSaveBundle({event:item,eventIndex:index,task:result.items[pairedTaskIndex],taskIndex:pairedTaskIndex,source:sourceSnapshot});
    else runner.pereSaveOne({item,index,source:sourceSnapshot,linkEventKey:item.linkEventKey||''});
   };
