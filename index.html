@@ -1294,6 +1294,55 @@ textarea::placeholder,input::placeholder{color:color-mix(in srgb,var(--muted) 88
 :root[data-plakat="1"] #inputView .side h2{font:800 28px/1 'Sora',sans-serif;letter-spacing:-.04em;color:var(--pv-head)}
 :root[data-plakat="1"] #inputView .step{border-top:1.5px solid color-mix(in srgb,var(--pv-fg) 35%,transparent);padding-top:10px;font:500 14px/1.4 'Sora',sans-serif}
 :root[data-plakat="1"] #inputView .step .number{background:var(--pv-fg);color:var(--pv-bg);border:0;font:800 13px/1 'Sora',sans-serif}
+/* Plakat · Sisesta eelvaade lühemaks (plakat-preview.js): kokkuvõtlik rida, väljad „Muuda” peale, mitme kaardi korral üks „Salvesta kõik”. */
+.pv-sum,.pv-edit,.pv-all{display:none}
+:root[data-plakat="1"] #cards>.item.pv-compact:not(.pv-open)>:not(.kind,.item-dismiss,.match-banner,.pv-sum,.pv-edit,button.primary,.save-state){display:none}
+:root[data-plakat="1"] #results.pv-multi #cards>.item.pv-compact:not(.pv-open)>button.primary{display:none}
+:root[data-plakat="1"] .pv-sum{display:block;margin:16px 0 4px}
+:root[data-plakat="1"] #cards>.item.pv-open>.pv-sum{display:none}
+:root[data-plakat="1"] .pv-line{font:600 14px/1.45 'Sora',sans-serif;margin:0}
+:root[data-plakat="1"] .pv-who{font-weight:800}
+:root[data-plakat="1"] .pv-miss{color:var(--pv-err,#b3001b)}
+:root[data-plakat="1"] .pv-pair{font:500 13px/1.4 'Sora',sans-serif;opacity:.8;margin:6px 0 0}
+:root[data-plakat="1"] .pv-edit{display:inline-flex;align-items:center;min-height:44px;margin-right:14px;padding:0 2px;background:none;border:0;box-shadow:none;color:inherit;font:700 14px/1 'Sora',sans-serif;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+:root[data-plakat="1"] #cards>.item.pv-compact>.save-state:empty{display:none}
+:root[data-plakat="1"] .pv-all:not([hidden]){display:block;margin:16px 0 0}
+/* Plakati nupud tulemustes: tume (tumedas teemas hele) ühevärviline nupp nagu „Sisesta info”, mitte lilla gradient. */
+:root[data-plakat="1"] #results button.primary{background:var(--pv-fg);color:var(--pv-bg);border:0;box-shadow:none;min-height:52px;padding:10px 20px;font:700 14px/1 'Sora',sans-serif}
+:root[data-plakat="1"] #results button.primary:disabled{opacity:.45}
+:root[data-plakat="1"] #results .pv-all button.primary{width:100%;min-height:56px;font:800 16px/1 'Sora',sans-serif;letter-spacing:-.01em}
+/* Kokkuvõte pärast „Salvesta kõik” (pvDone): salvestatud kaardid peitu, üks kaart nende asemel. */
+.pv-done{display:none}
+:root[data-plakat="1"] #results.pv-finished #cards>.item.item-saved{display:none}
+:root[data-plakat="1"] .pv-done:not([hidden]){display:block;margin-top:4px;animation:cal-up .26s cubic-bezier(.2,.8,.2,1)}
+:root[data-plakat="1"] .pv-done h3{font:800 24px/1.1 'Sora',sans-serif;letter-spacing:-.04em;margin:8px 0 10px}
+:root[data-plakat="1"] .pv-done ul{list-style:none;margin:0 0 16px;padding:0}
+@media (prefers-reduced-motion:reduce){:root[data-plakat="1"] .pv-done:not([hidden]){animation:none}}
+/* Plakat-kaart: inimese kiibi värv taustaks (pvColor → --pvk), suur kuupäev vasakul, tüüp musta pillina; valimata/„Muu” = neutraalne. */
+:root[data-plakat="1"] #cards>.item.pv-compact{border:0;box-shadow:none;border-radius:28px;padding:16px 18px 10px;background:var(--pv-field);color:#14141c;transition:background-color .3s ease}
+:root[data-plakat="1"] #cards>.item.pv-compact.pv-tint{background:var(--pvk)}
+:root[data-plakat="1"][data-scheme="dark"] #cards>.item.pv-compact{color:#fff}
+:root[data-plakat="1"][data-scheme="dark"] #cards>.item.pv-compact.pv-tint{background:color-mix(in srgb,var(--pvk) 22%,#101018);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--pvk) 45%,transparent)}
+:root[data-plakat="1"] #results .item .kind{display:inline-block;padding:6px 10px;border-radius:99px;background:#14141c;color:#fff;font:700 10.5px/1 'Space Mono',monospace;letter-spacing:.7px;text-transform:uppercase}
+:root[data-plakat="1"][data-scheme="dark"] #results .item .kind{background:var(--pvk,#fff);color:#14141c}
+:root[data-plakat="1"] #cards>.item.pv-compact .item-dismiss{color:inherit;opacity:.7;top:12px;right:12px}
+:root[data-plakat="1"] #cards>.item.pv-compact .more-time summary{color:inherit}
+:root[data-plakat="1"] .pv-sum.pv-has-date{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start}
+:root[data-plakat="1"] .pv-date b{display:block;font:800 64px/.8 'Sora',sans-serif;letter-spacing:-.06em}
+:root[data-plakat="1"][data-scheme="dark"] .pv-date b{color:var(--pvk,#fff)}
+:root[data-plakat="1"] .pv-date small span{display:block;white-space:nowrap}
+:root[data-plakat="1"] .pv-date small{display:block;margin-top:9px;font:700 10px/1.25 'Space Mono',monospace;letter-spacing:.6px;text-transform:uppercase}
+:root[data-plakat="1"] .pv-text{min-width:0}
+:root[data-plakat="1"] .pv-sum h3{font:800 22px/1.1 'Sora',sans-serif;letter-spacing:-.035em;margin:0 0 6px;overflow-wrap:anywhere}
+/* Kokkuvõte pärast „Salvesta kõik”: tagurpidi värvid (hele teema must + laim, tume teema laim + must). */
+:root[data-plakat="1"] .pv-done:not([hidden]){background:#14141c;color:var(--pv-c);border:0;box-shadow:none;border-radius:28px}
+:root[data-plakat="1"][data-scheme="dark"] .pv-done:not([hidden]){background:var(--pv-c);color:#14141c}
+:root[data-plakat="1"] #results .pv-done .kind{background:var(--pv-c);color:#14141c}
+:root[data-plakat="1"][data-scheme="dark"] #results .pv-done .kind{background:#14141c;color:var(--pv-c)}
+:root[data-plakat="1"] .pv-done li{font:600 14px/1.35 'Sora',sans-serif;padding:9px 0;border-top:1.5px solid color-mix(in srgb,currentColor 25%,transparent)}
+:root[data-plakat="1"] .pv-done li:last-child{border-bottom:1.5px solid color-mix(in srgb,currentColor 25%,transparent)}
+:root[data-plakat="1"] #results .pv-done button.primary{background:var(--pv-c);color:#14141c}
+:root[data-plakat="1"][data-scheme="dark"] #results .pv-done button.primary{background:#14141c;color:var(--pv-c)}
 /* E-kirjad: read joonte ja pillidega */
 :root[data-plakat="1"] #mailView .mail-intro{font:400 14px/1.4 'Sora',sans-serif;color:var(--pv-fg);opacity:.9}
 :root[data-plakat="1"] #mailView .icon-button{background:rgba(0,0,0,.14);color:var(--pv-fg);border:0;box-shadow:none;border-radius:50%}
@@ -5429,6 +5478,154 @@ function dismissButton(card,item){
  };
  return button;
 }
+// Plakat · Sisesta eelvaade lühemaks (16.12): iga AI leitud kaart näitab kokkuvõtlikku rida
+// („Fiona 6. sünnipäev” + „L 24.10 · 14–17 · Smile Park · Otto”), väljad avanevad alles „Muuda” peale.
+// Mitme kaardi korral all üks „Salvesta kõik (N)”: vajutab kaartide endi salvestusnuppe järjest (sama loogika, mis ükshaaval);
+// kui mõni vajab otsust (inimene valimata, lõppaeg puudu, viga), avab selle kaardi ja peatub.
+// Kaart avaneb kohe ise, kui inimene on valimata. Klassikas ei muutu midagi (JS ja CSS ainult Plakatis).
+function pvPlakat(){return typeof document!=='undefined'&&document.documentElement&&document.documentElement.dataset.plakat==='1';}
+const PV_WD=['P','E','T','K','N','R','L'],PV_MON=['jaan','veebr','märts','apr','mai','juuni','juuli','aug','sept','okt','nov','dets'];
+function pvDay(iso){
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(iso||''))return '';
+ const wd=PV_WD[new Date(iso+'T12:00:00Z').getUTCDay()],year=typeof tallinnToday==='function'?tallinnToday().slice(0,4):String(new Date().getFullYear());
+ return wd+' '+(+iso.slice(8,10))+'.'+(+iso.slice(5,7))+(iso.slice(0,4)!==year?'.'+iso.slice(0,4):'');
+}
+function pvTime(t){const m=/^(\d{1,2}):(\d{2})$/.exec(t||'');if(!m)return '';return m[2]==='00'?String(+m[1]):(+m[1])+'.'+m[2];}
+// Kaardi väli: põhikirje oma (mitte paarisülesande oma .confirmation sees).
+function pvInput(scope,key,inPair){return [...scope.querySelectorAll('[data-key="'+key+'"]')].find(node=>inPair?!!node.closest('.confirmation'):!node.closest('.confirmation'))||null;}
+function pvVal(scope,key,inPair){const node=pvInput(scope,key,inPair);return node?String(node.value||'').trim():'';}
+function pvPerson(scope,inPair){
+ const select=pvInput(scope,'person',inPair);if(!select)return null;
+ if(select.value==='__other__'){const other=select.parentElement&&select.parentElement.querySelector('input[type="text"]');const name=other?other.value.trim():'';return name||'';}
+ if(!select.value)return '';
+ const option=select.options&&select.options[select.selectedIndex];return option?option.textContent.trim():select.value;
+}
+function pvSummary(card){
+ const kind=card.dataset.pvKind,title=pvVal(card,'title')||'(nimetu)',parts=[];
+ // Suur kuupäev vasakul (plakat): ürituse päev või ülesande/arve tähtaeg; siis seda reas enam ei korrata.
+ let big=null;const bigFrom=(iso,label)=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(iso||''))return null;const d=pvDay(iso).split(' ')[0],year=pvDay(iso).split('.')[2];return {num:String(+iso.slice(8,10)),sub:[label,d+' · '+PV_MON[+iso.slice(5,7)-1]+(year?' '+year:'')].filter(Boolean)};};
+ if(kind==='event'){
+  const iso=pvVal(card,'date'),start=pvTime(pvVal(card,'time')),end=pvTime(pvVal(card,'end_time'));
+  big=bigFrom(iso,'');if(!big&&iso)parts.push(pvDay(iso));
+  if(start)parts.push(start+(end?'–'+end:''));
+  const place=pvVal(card,'location');if(place)parts.push(place.split(',')[0]);
+ }else if(kind==='invoice'||kind==='task'){
+  if(kind==='invoice'){const amount=pvVal(card,'amount');if(amount)parts.push(amount+' '+(pvVal(card,'currency')||'EUR'));}
+  big=bigFrom(pvVal(card,'deadline'),'tähtaeg');if(!big)parts.push('tähtajata');
+ }
+ const person=pvPerson(card,false);
+ let pair='';
+ if(card.querySelector('.confirmation')){const tt=pvVal(card,'title',true),due=pvDay(pvVal(card,'deadline',true));if(tt)pair='+ '+tt+(due?' · '+due:'');}
+ return {title,parts,person,pair,big,missing:person===''||(!!card.querySelector('.confirmation')&&pvPerson(card,true)==='')};
+}
+// Kaardi värv = valitud inimese kiibi värv (sama --pk-chip, mis kiibil); „Muu” või valimata = neutraalne.
+function pvColor(card){
+ const select=pvInput(card,'person',false),wrap=select&&select.parentElement,chip=wrap&&wrap.querySelector('.chip[aria-pressed="true"]');
+ let color='';try{if(chip&&!chip.classList.contains('chip-other')&&pvPerson(card,false))color=getComputedStyle(chip).getPropertyValue('--pk-chip').trim();}catch(_){}
+ if(color){card.style.setProperty('--pvk',color);card.classList.add('pv-tint');}else{card.style.removeProperty('--pvk');card.classList.remove('pv-tint');}
+}
+function pvSync(card){
+ const sum=card.querySelector(':scope > .pv-sum');if(!sum)return;
+ const s=pvSummary(card);
+ const text=document.createElement('div');text.className='pv-text';
+ const h=document.createElement('h3');h.textContent=s.title;
+ const line=document.createElement('p');line.className='pv-line';line.textContent=s.parts.join(' · ');
+ if(s.person){const who=document.createElement('b');who.className='pv-who';who.textContent=s.person;if(s.parts.length)line.append(document.createTextNode(' · '));line.append(who);}
+ else if(s.person===''){const miss=document.createElement('b');miss.className='pv-miss';miss.textContent='Vali, kelle kohta';if(s.parts.length)line.append(document.createTextNode(' · '));line.append(miss);}
+ text.append(h,line);if(s.pair){const p=document.createElement('p');p.className='pv-pair';p.textContent=s.pair;text.append(p);}
+ const nodes=[];
+ if(s.big){const date=document.createElement('div');date.className='pv-date';const n=document.createElement('b');n.textContent=s.big.num;const sub=document.createElement('small');s.big.sub.forEach(text=>{const row=document.createElement('span');row.textContent=text;sub.append(row);});date.append(n,sub);nodes.push(date);}
+ nodes.push(text);sum.classList.toggle('pv-has-date',!!s.big);sum.replaceChildren(...nodes);
+ pvColor(card);
+ const edit=card.querySelector(':scope > .pv-edit');if(edit){const open=card.classList.contains('pv-open');edit.textContent=open?'Valmis':'Muuda';edit.setAttribute('aria-expanded',String(open));}
+ return s;
+}
+function pvToggle(card,open){card.classList.toggle('pv-open',open);pvSync(card);}
+function pvSaveButton(card){return card.querySelector(':scope > button.primary');}
+function pvPending(){return [...document.querySelectorAll('#cards > .item.pv-compact')].filter(card=>{const b=pvSaveButton(card);return b&&!b.disabled;});}
+function pvAllRefresh(){
+ const results=document.getElementById('results'),box=document.getElementById('pvAll');if(!results||!box)return;
+ const pending=pvPending(),many=pending.length>1&&!box.dataset.busy;
+ results.classList.toggle('pv-multi',pending.length>1||!!box.dataset.busy);
+ box.hidden=!(pending.length>1)&&!box.dataset.busy;
+ const button=box.querySelector('button');if(button&&!box.dataset.busy)button.textContent='Salvesta kõik ('+pending.length+')';
+ if(button)button.disabled=!many;
+}
+// Ootab, kuni kaardi salvestus lõpeb: true = salvestatud, false = vajab kasutajat (viga, valik või nupp jälle vaba).
+function pvWait(card,save){
+ return new Promise(resolve=>{
+  const t0=Date.now();
+  const tick=()=>{
+   if(!card.contains(save)||card.classList.contains('item-saved'))return resolve(true);
+   const state=card.querySelector(':scope > .save-state');
+   if(state&&(state.classList.contains('error')||state.querySelector('button')))return resolve(false);
+   if((!save.disabled&&Date.now()-t0>400)||Date.now()-t0>60000)return resolve(false);
+   setTimeout(tick,150);
+  };
+  setTimeout(tick,60);
+ });
+}
+async function pvSaveAll(){
+ const box=document.getElementById('pvAll');if(!box||box.dataset.busy)return;
+ const button=box.querySelector('button'),cards=pvPending(),total=cards.length;let done=0;
+ box.dataset.busy='1';button.disabled=true;
+ for(const card of cards){
+  const save=pvSaveButton(card);if(!save||save.disabled)continue;
+  button.textContent='Salvestan '+(done+1)+'/'+total+'…';
+  save.click();
+  if(!(await pvWait(card,save))){pvToggle(card,true);if(card.scrollIntoView)card.scrollIntoView({block:'center',behavior:'smooth'});break;}
+  done++;
+ }
+ delete box.dataset.busy;pvAllRefresh();
+ if(done===total&&total>1)pvDone();
+}
+// Kõik salvestatud „Salvesta kõik” kaudu → kaartide asemel üks kokkuvõte: SALVESTATUD „✓ 2 kirjet”, pealkirjad, „Ava ülevaates” (esimene kirje).
+function pvDone(){
+ const results=document.getElementById('results'),saved=[...document.querySelectorAll('#cards>.item.item-saved:not(.item-skipped)')];
+ if(!results||saved.length<2)return;
+ let done=document.getElementById('pvDone');
+ if(!done){done=document.createElement('div');done.id='pvDone';done.className='item pv-done';done.setAttribute('role','status');results.append(done);}
+ const kind=document.createElement('div');kind.className='kind';kind.textContent='Salvestatud';
+ const head=document.createElement('h3');head.textContent='✓ '+saved.length+' kirjet';
+ const list=document.createElement('ul');
+ saved.forEach(card=>{const title=card.querySelector('.saved-confirm h3');const li=document.createElement('li');li.textContent=title?title.textContent:'';list.append(li);});
+ const open=document.createElement('button');open.type='button';open.className='primary';open.textContent='Ava ülevaates';
+ open.onclick=()=>{const link=saved[0].querySelector('.saved-confirm .link-button');if(link)link.click();};
+ done.replaceChildren(kind,head,list,open);done.hidden=false;results.classList.add('pv-finished');
+}
+function plakatPreviewCompact(){
+ const results=document.getElementById('results'),cards=document.getElementById('cards');if(!results||!cards)return;
+ // Klassikas: midagi ei lisata (varem lisatud nupp peidetakse, kui ilme vahetati).
+ const oldDone=document.getElementById('pvDone');if(oldDone)oldDone.hidden=true;if(results.classList&&results.classList.toggle)results.classList.toggle('pv-finished',false);
+ if(!pvPlakat()){const old=document.getElementById('pvAll');if(old)old.hidden=true;if(results.classList&&results.classList.toggle)results.classList.toggle('pv-multi',false);return;}
+ let box=document.getElementById('pvAll');
+ if(!box){
+  box=document.createElement('div');box.id='pvAll';box.className='pv-all';box.hidden=true;
+  const button=document.createElement('button');button.type='button';button.className='primary';button.onclick=pvSaveAll;box.append(button);
+  results.append(box);
+  // Kaardi salvestus / „Ära salvesta” / tagasivõtt muudab arvu.
+  if(typeof MutationObserver==='function')new MutationObserver(()=>pvAllRefresh()).observe(cards,{childList:true,subtree:true,attributes:true,attributeFilter:['class','disabled']});
+ }
+ delete box.dataset.busy;
+ const kinds=Object.entries(typeof labels==='object'?labels:{});
+ [...cards.querySelectorAll(':scope > article.item')].forEach(card=>{
+  if(card.classList.contains('pv-compact'))return;
+  const label=card.querySelector(':scope > .kind');const kind=(kinds.find(([,text])=>label&&label.textContent===text)||['info'])[0];
+  card.dataset.pvKind=kind;card.classList.add('pv-compact');
+  const sum=document.createElement('div');sum.className='pv-sum';
+  const after=card.querySelector(':scope > .item-dismiss')||label;after.after(sum);
+  const save=pvSaveButton(card);
+  const edit=document.createElement('button');edit.type='button';edit.className='pv-edit';edit.onclick=()=>pvToggle(card,!card.classList.contains('pv-open'));
+  if(save)save.before(edit);else card.append(edit);
+  const refresh=()=>{pvSync(card);};
+  card.addEventListener('input',refresh);card.addEventListener('change',refresh);card.addEventListener('click',()=>setTimeout(refresh,0));
+  // Salvestamine leidis puuduse (inimene, lõppaeg) → väljad lahti.
+  if(save)save.addEventListener('click',()=>setTimeout(()=>{const st=card.querySelector(':scope > .save-state');if(st&&(st.classList.contains('error')||st.querySelector('button')))pvToggle(card,true);},0));
+  const s=pvSync(card);
+  if(s&&s.missing)pvToggle(card,true);
+ });
+ pvAllRefresh();
+}
 function linkEventPicker(item){
  const wrap=document.createElement('div');wrap.className='field link-event';item.linkEventKey='';const linkId='f-'+Math.random().toString(36).slice(2);
  const title=document.createElement('label');title.textContent='Seo üritusega';title.htmlFor=linkId;
@@ -5605,6 +5802,7 @@ function renderResult(){
  });
  const events=result.items.filter(item=>item.kind==='event');if(events.length===1)syncRelatedPerson(events[0]);
  if(!result.items.length){const p=document.createElement('p');p.className='empty';p.textContent='Sellest sisendist ei tuvastatud kirjeid. Vajadusel lisa täpsem tekst või selgem pilt.';$('cards').append(p);}
+ if(typeof plakatPreviewCompact==='function')plakatPreviewCompact();
  $('results').hidden=false;
 }
 ['change','input'].forEach(type=>{$('person').addEventListener(type,updateRefine);$('personOther').addEventListener(type,updateRefine);$('sourceDate').addEventListener(type,updateRefine);});
