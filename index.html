@@ -3664,7 +3664,7 @@ function loadMail(collect=false){
   mailLoading=false;$('refreshMail').disabled=false;$('refreshMail').setAttribute('aria-label','Värskenda');$('mailCards').replaceChildren();updateMailBadge(data.items);
   const processed=['Automaatselt lisatud','Juba olemas','Ebaoluline','Käsitsi lisatud'];
   const visible=data.items.filter(item=>$('showProcessedMail').checked||!processed.includes(item.status));
-  mailStatus(data.refreshMessage||(data.limited?'Kuvatud on viimase 500 kirja seas olevad peitmata kirjad.':visible.length?'':'Kõik korras: ükski kiri ei vaja sind. Töödeldud kirju näed ülal oleva valikuga.'));
+  mailStatus(data.refreshMessage||(data.limited?'Kuvatud on 500 uusimat kirja.':visible.length?'':'Kõik korras: ükski kiri ei vaja sind. Töödeldud kirju näed ülal oleva valikuga.'));
   visible.sort((a,b)=>(b.status==='Vajab ülevaatamist')-(a.status==='Vajab ülevaatamist'));
   visible.forEach(item=>{
    const card=document.createElement('article');card.className='saved-card mail-card'+(item.status==='Vajab ülevaatamist'?' needs-review':'');savedText(card,'h3',item.subject||'(Teemata kiri)');
