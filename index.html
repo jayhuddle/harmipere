@@ -1303,6 +1303,12 @@ textarea::placeholder,input::placeholder{color:color-mix(in srgb,var(--muted) 88
 :root[data-plakat="1"] .pv-line{font:600 14px/1.45 'Sora',sans-serif;margin:0}
 :root[data-plakat="1"] .pv-who{font-weight:800}
 :root[data-plakat="1"] .pv-miss{color:var(--pv-err,#b3001b)}
+/* Kuupäeva valik (plakat-preview.js pvDateChips): „Mis päeval?” + kiibid kokkuvõtte all. */
+.pv-dates{display:none}
+:root[data-plakat="1"] .pv-dates{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 2px}
+:root[data-plakat="1"] .pv-dates-q{font:700 11px/1 'Space Mono',monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--pv-err,#b3001b);margin-right:2px}
+:root[data-plakat="1"] #inputView .pv-date-chip{min-height:40px;padding:0 14px;border-radius:999px}
+:root[data-plakat="1"] #inputView .pv-date-chip:before{display:none}
 :root[data-plakat="1"] .pv-pair{font:500 13px/1.4 'Sora',sans-serif;opacity:.8;margin:6px 0 0}
 :root[data-plakat="1"] .pv-edit{display:inline-flex;align-items:center;min-height:44px;margin-right:14px;padding:0 2px;background:none;border:0;box-shadow:none;color:inherit;font:700 14px/1 'Sora',sans-serif;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
 :root[data-plakat="1"] #cards>.item.pv-compact>.save-state:empty{display:none}
@@ -1599,6 +1605,13 @@ textarea::placeholder,input::placeholder{color:color-mix(in srgb,var(--muted) 88
 #plakatView .ph-r1{display:flex;align-items:baseline;gap:9px;white-space:nowrap;overflow:hidden}
 #plakatView .ph-er time{font:700 10px/1.2 'Space Mono',monospace;width:50px;flex:none;text-transform:uppercase}
 #plakatView .ph-tx{overflow:hidden;text-overflow:ellipsis}
+/* Fookusploki ülesande ring (plakat-home.js phRowNode): väike ring paremas servas, puutealal 34 px; linnuke lehe värvi. */
+#plakatView .ph-r1:has(.ph-er-ring){overflow:visible}
+#plakatView .ph-er-ring{width:22px;height:22px;margin:-9px -6px -9px auto;padding:6px;box-sizing:content-box;align-self:center;color:inherit}
+#plakatView .ph-er-ring svg{width:22px;height:22px}
+#plakatView .ph-er-ring path{stroke:var(--c)}
+#plakatView .ph-er.done .ph-ring circle{fill:currentColor}#plakatView .ph-er.done .ph-ring path{stroke-dashoffset:0}
+#plakatView .ph-er.done .ph-tx{text-decoration:line-through;opacity:.6}
 #plakatView .ph-pp{margin-left:6px}
 #plakatView .ph-er.past{opacity:.45}
 #plakatView .ph-er.hi{background:rgba(255,255,255,.26);border-radius:14px;padding:7px 10px 8px;margin:3px -10px;border-top-color:transparent;animation:phPulse 2.6s 1.4s infinite}
@@ -1918,9 +1931,9 @@ textarea::placeholder,input::placeholder{color:color-mix(in srgb,var(--muted) 88
 #plakatView .pk-li.pk-justdone .pk-chk svg{opacity:1;transition:none}
 #plakatView .pk-li.pk-justdone .pk-chk svg path{stroke-dasharray:24;animation:pkChkDraw .32s ease-out both;animation-delay:calc(var(--pkd,0ms) + 90ms)}
 #plakatView .pk-li.pk-justdone h3{animation:pkDoneFade .4s ease-out both;animation-delay:calc(var(--pkd,0ms) + 150ms)}
-#plakatView .ph-tk.pk-justdone .ph-ring{animation:pkChkPop .6s cubic-bezier(.3,1.5,.5,1) both;animation-timing-function:linear(0,0.085,0.289,0.543,0.792,0.997,1.139,1.215,1.233,1.209,1.159,1.099,1.042,0.995,0.964,0.949,0.946,0.953,0.965,0.979,0.992,1.002,1.009,1.012,1.013,1.011,1.008,1.005,1.002,0.999,1);animation-delay:var(--pkd,0ms)}
-#plakatView .ph-tk.pk-justdone .ph-ring circle{transition:none}
-#plakatView .ph-tk.pk-justdone .ph-ring path{transition:none;animation:pkRingDraw .32s ease-out both;animation-delay:calc(var(--pkd,0ms) + 90ms)}
+#plakatView .ph-tk.pk-justdone .ph-ring,#plakatView .ph-er.pk-justdone .ph-ring{animation:pkChkPop .6s cubic-bezier(.3,1.5,.5,1) both;animation-timing-function:linear(0,0.085,0.289,0.543,0.792,0.997,1.139,1.215,1.233,1.209,1.159,1.099,1.042,0.995,0.964,0.949,0.946,0.953,0.965,0.979,0.992,1.002,1.009,1.012,1.013,1.011,1.008,1.005,1.002,0.999,1);animation-delay:var(--pkd,0ms)}
+#plakatView .ph-tk.pk-justdone .ph-ring circle,#plakatView .ph-er.pk-justdone .ph-ring circle{transition:none}
+#plakatView .ph-tk.pk-justdone .ph-ring path,#plakatView .ph-er.pk-justdone .ph-ring path{transition:none;animation:pkRingDraw .32s ease-out both;animation-delay:calc(var(--pkd,0ms) + 90ms)}
 @media (prefers-reduced-motion:reduce){#plakatView .pk-justdone,#plakatView .pk-justdone *{animation:none!important}}
 /* 4) Kinkekaart Kuu lehel: kingipaki ikoon aegumispäeva lahtris ja legendis. */
 #plakatView .pk-dd .gift-icon.pk-gd{width:10px;height:10px;display:block;color:currentColor;margin-top:-2px}
@@ -3385,6 +3398,15 @@ function phRowNode(entry,day,today,now){
  else{time.textContent=item.deadline===today?'TÄNA':'TÄHTAEG';time.className='tg';}
  const text=phEl('span','ph-tx',phTitle(item));text.append(phPill(item));
  r1.append(time,text);row.append(r1);
+ // Ülesanne/arve: tehtuks otse fookusplokist (ChatGPT/Jüri 17.12), ilma kinnituseta; tagasivõtt on sama 5 s „Võta tagasi” mis mujal.
+ if(entry.kind!=='event'){
+  if(completing.has(item.key))row.classList.add('done');
+  if(typeof plakatJustDone==='function')plakatJustDone(row,item.key);
+  const ring=phEl('button','ph-ring ph-er-ring');ring.type='button';ring.setAttribute('aria-label','Märgi tehtuks: '+item.title);
+  ring.innerHTML='<svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11"/><path d="M7.5 13.5l4 4 7.5-8.5"/></svg>';
+  ring.onclick=event=>{event.stopPropagation();if(typeof plakatTick==='function')plakatTick(item);plakatClick(item.key,'.complete-button');};
+  r1.append(ring);
+ }
  if(hi){
   const r2=phEl('div','ph-r2');
   if(state==='now'){
@@ -5506,6 +5528,8 @@ function dismissButton(card,item){
 // Mitme kaardi korral all üks „Salvesta kõik (N)”: vajutab kaartide endi salvestusnuppe järjest (sama loogika, mis ükshaaval);
 // kui mõni vajab otsust (inimene valimata, lõppaeg puudu, viga), avab selle kaardi ja peatub.
 // Kaart avaneb kohe ise, kui inimene on valimata. Klassikas ei muutu midagi (JS ja CSS ainult Plakatis).
+// Kuupäeva valik (17.12): kui serveri tulemuses on sündmusel dateOptions (tekstis mitu kandidaati) ja kuupäev on tühi, näitab kokkuvõte
+// „Mis päeval?” + kiibid; puudutus kirjutab kuupäeva välja (sama, mis käsitsi valides).
 function pvPlakat(){return typeof document!=='undefined'&&document.documentElement&&document.documentElement.dataset.plakat==='1';}
 const PV_WD=['P','E','T','K','N','R','L'],PV_MON=['jaan','veebr','märts','apr','mai','juuni','juuli','aug','sept','okt','nov','dets'];
 function pvDay(iso){
@@ -5522,6 +5546,25 @@ function pvPerson(scope,inPair){
  if(select.value==='__other__'){const other=select.parentElement&&select.parentElement.querySelector('input[type="text"]');const name=other?other.value.trim():'';return name||'';}
  if(!select.value)return '';
  const option=select.options&&select.options[select.selectedIndex];return option?option.textContent.trim():select.value;
+}
+function pvDateOptions(card){
+ const list=String(card.dataset.pvDates||'').split(',').filter(iso=>/^\d{4}-\d{2}-\d{2}$/.test(iso));
+ return card.dataset.pvKind==='event'&&list.length>1&&!pvVal(card,'date')?list:[];
+}
+function pvPickDate(card,iso){
+ const input=pvInput(card,'date',false);if(!input)return;
+ input.value=iso;input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));
+ if(typeof pereHaptic==='function')pereHaptic('ok');pvSync(card);
+ // Vastatud küsimus „Vajab täpsustamist” loendist maha; tühi loend peitu.
+ const box=document.getElementById('questions'),title=pvVal(card,'title');
+ if(box){box.querySelectorAll('li').forEach(li=>{if(/^Mis kuupäeval toimub/.test(li.textContent)&&li.textContent.includes('„'+title+'”'))li.remove();});if(!box.querySelector('li'))box.hidden=true;}
+}
+function pvDateChips(card,options){
+ const box=document.createElement('div');box.className='pv-dates';box.setAttribute('role','group');box.setAttribute('aria-label','Mis päeval?');
+ const label=document.createElement('span');label.className='pv-dates-q';label.textContent='Mis päeval?';box.append(label);
+ options.forEach(iso=>{const chip=document.createElement('button');chip.type='button';chip.className='chip pv-date-chip';chip.textContent=pvDay(iso);
+  chip.onclick=event=>{event.stopPropagation();pvPickDate(card,iso);};box.append(chip);});
+ return box;
 }
 function pvSummary(card){
  const kind=card.dataset.pvKind,title=pvVal(card,'title')||'(nimetu)',parts=[];
@@ -5556,6 +5599,7 @@ function pvSync(card){
  if(s.person){const who=document.createElement('b');who.className='pv-who';who.textContent=s.person;if(s.parts.length)line.append(document.createTextNode(' · '));line.append(who);}
  else if(s.person===''){const miss=document.createElement('b');miss.className='pv-miss';miss.textContent='Vali, kelle kohta';if(s.parts.length)line.append(document.createTextNode(' · '));line.append(miss);}
  text.append(h,line);if(s.pair){const p=document.createElement('p');p.className='pv-pair';p.textContent=s.pair;text.append(p);}
+ const dateOptions=pvDateOptions(card);if(dateOptions.length)text.append(pvDateChips(card,dateOptions));
  const nodes=[];
  if(s.big){const date=document.createElement('div');date.className='pv-date';const n=document.createElement('b');n.textContent=s.big.num;const sub=document.createElement('small');s.big.sub.forEach(text=>{const row=document.createElement('span');row.textContent=text;sub.append(row);});date.append(n,sub);nodes.push(date);}
  nodes.push(text);sum.classList.toggle('pv-has-date',!!s.big);sum.replaceChildren(...nodes);
@@ -5635,6 +5679,11 @@ function plakatPreviewCompact(){
   if(card.classList.contains('pv-compact'))return;
   const label=card.querySelector(':scope > .kind');const kind=(kinds.find(([,text])=>label&&label.textContent===text)||['info'])[0];
   card.dataset.pvKind=kind;card.classList.add('pv-compact');
+  // Serveri kuupäevavalikud: kaart ↔ tulemuse kirje pealkirja järgi (kaardid ei kanna indeksit; paarisülesanne pole eraldi kaart).
+  if(kind==='event'&&typeof result==='object'&&result&&Array.isArray(result.items)){
+   const title=pvVal(card,'title'),match=result.items.find(item=>item.kind==='event'&&item.title===title&&Array.isArray(item.dateOptions));
+   if(match)card.dataset.pvDates=match.dateOptions.join(',');
+  }
   const sum=document.createElement('div');sum.className='pv-sum';
   const after=card.querySelector(':scope > .item-dismiss')||label;after.after(sum);
   const save=pvSaveButton(card);
