@@ -1373,6 +1373,8 @@ textarea::placeholder,input::placeholder{color:color-mix(in srgb,var(--muted) 88
 :root[data-plakat="1"] #mailView{position:relative}
 :root[data-plakat="1"] #mailView .overview-top{position:absolute;right:0;top:0;margin:0;z-index:2}
 :root[data-plakat="1"] .pk-hero-mail .pk-ht{padding-right:50px}
+/* Seisev automaatika (plakat-heroes.js): alarida hoiatusena, sama kaal nagu pealkirjal. */
+:root[data-plakat="1"] .pk-ht span.pk-hero-warn{opacity:1;font-weight:700}
 /* inimese kiibid: sama värvid kui ülevaates (kollane/sinine/roosa/lilla), valitud = ring */
 :root[data-plakat="1"] .chip-eia,:root[data-plakat="1"] #inputView .chip-eia,:root[data-plakat="1"] #mailView .chip-eia{--pk-chip:#ffd24a}
 :root[data-plakat="1"] .chip-otto,:root[data-plakat="1"] #inputView .chip-otto,:root[data-plakat="1"] #mailView .chip-otto{--pk-chip:#8cc7ff}
@@ -2289,8 +2291,14 @@ body:after{content:'';position:absolute;top:0;left:0;right:0;height:180px;z-inde
  }
  window.pereGisLoaded=()=>{window.google.script=api;gisReady=true;if(!document.getElementById('loginOverlay').hidden)showLogin();};
  window.pereHasSession=()=>!!session;
- window.pereLogout=()=>{const current=session;saveSession(null);try{localStorage.removeItem('pere-overview');localStorage.removeItem('pere-start-view');}catch(_){}
-  if(current)fetch(config.api,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'logout',session:current}),credentials:'omit'}).catch(()=>{});
+ // Väljalogimine (audit 17.12): enne sessiooni kustutamist push-tunnus serverist maha (muidu saaks kadunud/edasi antud telefon pere teateid edasi),
+ // siis pere andmed seadmest (ootel märked, pere nimed, asukoht, kirjade märk). Eelistused (teema, Plakat, libistamine, ilm) jäävad.
+ window.pereLogout=async()=>{const current=session;
+  if(current&&typeof window.perePushOff==='function'){try{await Promise.race([window.perePushOff(),new Promise(done=>setTimeout(done,4000))]);}catch(_){}}
+  saveSession(null);
+  try{['pere-overview','pere-start-view','pere-outbox','pere-family','pere-mail-count','pere-mail-bg','pere-travel','pere-leave-where','pere-push-token','pere-push-sync','pere-last-bad-response'].forEach(key=>localStorage.removeItem(key));}catch(_){}
+  try{if(window.caches)await caches.delete('pere-share');}catch(_){}
+  if(current)fetch(config.api,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'logout',session:current}),credentials:'omit',keepalive:true}).catch(()=>{});
   if(window.google.accounts)google.accounts.id.disableAutoSelect();location.reload();};
 })();
 </script>
@@ -3265,11 +3273,15 @@ function plakatHeroes(){
    const badge=document.getElementById('mailCount'),n=badge&&!badge.hidden?(parseInt(badge.textContent,10)||0):0;
    hero.querySelector('.pk-hn').textContent=String(n);
    hero.querySelector('.pk-ht b').textContent=n===0?'Postkast on puhas':n===1?'kiri ootab ülevaatamist':'kirja ootab ülevaatamist';
+   // Seisev automaatika (mail-badge.js autoHealthText) asendab alarea; muidu senine selgitus.
+   const warn=typeof autoHealthText==='function'&&typeof pereAutoHealthState!=='undefined'?autoHealthText(pereAutoHealthState):'';
+   const sub=hero.querySelector('.pk-ht span');sub.textContent=warn||'Automaatika lisab selged sündmused ise.';sub.classList.toggle('pk-hero-warn',!!warn);
   }
   // Klassikalise E-kirjade lehe rida: mitu kirja vajab otsust (varem süsteemi selgitus).
   const intro=document.getElementById('mailIntro');
   if(intro){const badge=document.getElementById('mailCount'),n=badge&&!badge.hidden?(parseInt(badge.textContent,10)||0):0;
-   intro.textContent=n===0?'Postkast on puhas.':n===1?'1 kiri vajab sinu otsust.':n+' kirja vajavad sinu otsust.';}
+   const warn=typeof autoHealthText==='function'&&typeof pereAutoHealthState!=='undefined'?autoHealthText(pereAutoHealthState):'';
+   intro.textContent=warn?warn+'.':n===0?'Postkast on puhas.':n===1?'1 kiri vajab sinu otsust.':n+' kirja vajavad sinu otsust.';intro.classList.toggle('error',!!warn);}
  }catch(_){}
 }
 if(typeof document!=='undefined'){
@@ -3712,12 +3724,12 @@ function setMailBadge(count){
  tab.setAttribute('aria-label','E-kirjad'+(count?' · '+count+(count===1?' kiri ootab':' kirja ootab')+' ülevaatamist':''));
 }
 function updateMailBadge(items){
- const count=(items||[]).filter(item=>item.status==='Vajab ülevaatamist').length;
+ const count=(items||[]).filter(item=>item.status==='Vajab ülevaatamist'||item.status==='Viga').length;
  setMailBadge(count);writeCache('pere-mail-count',count);
 }
 function loadMailBadge(){
  if(!window.google?.script?.run)return;mailBadgeAt=Date.now();
- google.script.run.withSuccessHandler(data=>updateMailBadge(data&&data.items)).withFailureHandler(()=>{}).pereListMail();
+ google.script.run.withSuccessHandler(data=>{updateMailBadge(data&&data.items);if(data)setAutoHealth(data.autoHealth);}).withFailureHandler(()=>{}).pereListMail();
 }
 // Avamisel (ja tagasi tulles) käivitab äpp taustal sama mis "Värskenda": korjab uued kirjad, sorteerib Jüri Gmaili, töötleb ootel kirjad ja uuendab märgi.
 // Piir: kuni kord 10 minutis (ka seadmete vahel mäletatakse); ebaõnnestumise korral uuesti 5 min pärast; vaikne (vead ei näidata).
@@ -3731,9 +3743,19 @@ function refreshMailInBackground(){
 }
 // Avamine: kõigepealt ülevaade (server saadab kaasa ootel kirjade arvu, nii et eraldi päringut pole vaja), alles seejärel taustal kirjade värskendus — päringud ei jookse korraga.
 // Vanem server mailCount-i ei saada: siis küsitakse märk eraldi nagu varem.
+// Automaatika tervis serverist (pereAutoHealth_): seisev automaatika näidatakse E-kirjade päises (mõlemas ilmes). Vanem server seda ei saada → midagi ei muutu.
+var pereAutoHealthState=null;
+function autoHealthText(health){
+ if(!health||!health.enabled||!health.stale||!health.lastOk)return '';
+ const at=new Date(health.lastOk),today=new Date(),same=at.toDateString()===today.toDateString();
+ const pad=n=>String(n).padStart(2,'0'),when=(same?'':at.getDate()+'.'+(at.getMonth()+1)+' ')+pad(at.getHours())+':'+pad(at.getMinutes());
+ return 'Automaatika seisab · viimati korras '+when+(health.error?' · '+health.error:'');
+}
+function setAutoHealth(health){if(health===undefined)return;pereAutoHealthState=health||null;try{if(typeof plakatHeroes==='function')plakatHeroes();}catch(_){}}
 let mailStartPending=false;
 function mailAfterOverview(data){
  const count=data&&typeof data.mailCount==='number'?data.mailCount:null;
+ if(data)setAutoHealth(data.autoHealth);
  if(count!==null){setMailBadge(count);writeCache('pere-mail-count',count);mailBadgeAt=Date.now();}
  if(!mailStartPending)return;mailStartPending=false;
  if(typeof setTimeout!=='function')return;
@@ -3748,10 +3770,11 @@ function loadMail(collect=false){
  if(!window.google?.script?.run){mailStatus('E-kirjad avanevad Apps Scripti veebirakenduses.',true);return;}
  mailLoading=true;$('refreshMail').disabled=true;$('refreshMail').setAttribute('aria-label',collect?'Korjan ja töötlen…':'Laadin…');mailStatus(collect?'Korjan uued kirjad ja töötlen AI-ga. See võib võtta mõne minuti.':'Laadin kirju…');
  const runner=google.script.run.withSuccessHandler(data=>{
-  mailLoading=false;$('refreshMail').disabled=false;$('refreshMail').setAttribute('aria-label','Värskenda');$('mailCards').replaceChildren();updateMailBadge(data.items);
+  mailLoading=false;$('refreshMail').disabled=false;$('refreshMail').setAttribute('aria-label','Värskenda');$('mailCards').replaceChildren();updateMailBadge(data.items);setAutoHealth(data.autoHealth);
   const processed=['Automaatselt lisatud','Juba olemas','Ebaoluline','Käsitsi lisatud'];
   const visible=data.items.filter(item=>$('showProcessedMail').checked||!processed.includes(item.status));
-  mailStatus(data.refreshMessage||(data.limited?'Kuvatud on 500 uusimat kirja.':visible.length?'':'Kõik korras: ükski kiri ei vaja sind. Töödeldud kirju näed ülal oleva valikuga.'));
+  const healthText=typeof autoHealthText==='function'?autoHealthText(data.autoHealth):'';
+  if(healthText)mailStatus(healthText,true);else mailStatus(data.refreshMessage||(data.limited?'Kuvatud on 500 uusimat kirja.':visible.length?'':'Kõik korras: ükski kiri ei vaja sind. Töödeldud kirju näed ülal oleva valikuga.'));
   visible.sort((a,b)=>(b.status==='Vajab ülevaatamist')-(a.status==='Vajab ülevaatamist'));
   visible.forEach(item=>{
    const card=document.createElement('article');card.className='saved-card mail-card'+(item.status==='Vajab ülevaatamist'?' needs-review':'');savedText(card,'h3',item.subject||'(Teemata kiri)');
@@ -5877,6 +5900,8 @@ if(window.pereSharing)(async()=>{
   try{const m=await sdk();await m.deleteToken();}catch(_){}
   write('');render('off');
  }
+ // Väljalogimisel (build-pwa.cjs pereLogout): tunnus serverist maha ja Firebase'ist kustutatud, et järgmine sisselogimine ei registreeriks seda vaikselt uuesti.
+ window.perePushOff=async()=>{const token=read();if(!token)return;try{await server('pereNotifyUnregister',{token:token});}catch(_){}try{const m=await sdk();await m.deleteToken();}catch(_){}write('');try{localStorage.removeItem('pere-push-sync');}catch(_){}};
  btn.addEventListener('click',()=>{const state=btn.dataset.state;if(state==='on')disable();else if(state==='denied'){render('denied','Luba teated brauseri sätetes (lukuikoon aadressiribal) ja proovi uuesti.');}else enable();});
  // Käivitusel: kui luba on olemas ja tunnus salvestatud, värskenda vaikselt (tunnus võib vahetuda); muidu näita nuppu.
  if(Notification.permission==='denied')render('denied');
