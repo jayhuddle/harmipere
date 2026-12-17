@@ -2035,6 +2035,52 @@ textarea::placeholder,input::placeholder{color:color-mix(in srgb,var(--muted) 88
  #plakatView .pk-fx>i{transform:translateY(calc(var(--p)*85% + 26px))}
  #plakatView .pk-fx-nye,#plakatView .pk-fx-ny,#plakatView .pk-fx-sparks{display:none}
 }
+/* Kuu kokkuvõte (plakat-month-stats.js): leht (.ph-mv) kuu värvis, monokroomne nagu plakat; tumedas teemas tume pind ja kuu värv aktsendiks. */
+#plakatView .ph-mv{--ph-px:max(16px,calc((100vw - 560px)/2));background:var(--mc);color:var(--mon);gap:0}
+:root[data-scheme="dark"] #plakatView .ph-mv{background:color-mix(in srgb,var(--mc) 20%,#0b0b14);color:#f1eeff}
+#plakatView .ph-ms-nav{display:flex;gap:6px}
+#plakatView .ph-ovt .ph-ms-arrow{width:34px;height:34px;padding:0;display:grid;place-items:center;border-radius:50%}
+#plakatView .ph-ovt .ph-ms-arrow:disabled{opacity:.3;cursor:default}
+#plakatView .ph-ms-head{margin:8px 0 14px}
+#plakatView .ph-ms-head b{display:block;font:800 52px/.92 'Sora',sans-serif;letter-spacing:-.05em}
+:root[data-scheme="dark"] #plakatView .ph-ms-head b{color:var(--mc)}
+#plakatView .ph-ms-head small{display:block;margin-top:6px;font:700 11px/1.2 'Space Mono',monospace;letter-spacing:1px;text-transform:uppercase;opacity:.75}
+#plakatView .ph-ms-row{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:10px;align-items:end;border-top:1.5px solid color-mix(in srgb,currentColor 28%,transparent);padding:12px 0 10px}
+#plakatView .ph-ms-row .ph-mono{display:block;margin-bottom:6px}
+#plakatView .ph-ms-num{display:block;font:800 38px/.9 'Sora',sans-serif;letter-spacing:-.04em}
+#plakatView .ph-ms-cmp{display:block;margin-top:5px;font:400 11.5px/1.35 'Space Mono',monospace;opacity:.85}
+#plakatView .ph-ms-bars{display:flex;align-items:flex-end;gap:3px;height:40px}
+#plakatView .ph-ms-bars i{flex:1;border-radius:2px 2px 0 0;background:color-mix(in srgb,currentColor 24%,transparent)}
+#plakatView .ph-ms-bars i.cur{background:currentColor}
+#plakatView .ph-ms-bars i.none{height:2px;background:color-mix(in srgb,currentColor 18%,transparent)}
+:root[data-scheme="dark"] #plakatView .ph-ms-bars i.cur{background:var(--mc)}
+#plakatView .ph-ms-lab{display:flex;gap:3px;margin-top:3px}
+#plakatView .ph-ms-lab span{flex:1;text-align:center;font:400 9px/1 'Space Mono',monospace;opacity:.55}
+#plakatView .ph-ms-lab span.cur{opacity:1;font-weight:700}
+#plakatView .ph-ms-busy{border-top:1.5px solid color-mix(in srgb,currentColor 28%,transparent);padding-top:12px}
+#plakatView .ph-ms-busy .ph-mono{display:block;margin-bottom:6px}
+#plakatView .ph-ms-busy b{font:700 17px/1.3 'Sora',sans-serif}
+#plakatView .ph-ms-fact{position:relative;margin:14px 0 84px;padding:12px 60px 14px 14px;border-radius:16px;background:color-mix(in srgb,currentColor 9%,transparent);box-shadow:0 2px 10px rgba(20,19,15,.16)}
+#plakatView .ph-ms-fact .ph-mono{display:block;margin-bottom:6px}
+#plakatView .ph-ms-fact p{margin:0;font:700 16px/1.35 'Sora',sans-serif}
+#plakatView .ph-mv .ph-ms-fact .ph-ms-more{position:absolute;right:12px;top:50%;margin-top:-17px;width:34px;height:34px;min-height:0;padding:0;border:0;border-radius:50%;background:#14130f;box-shadow:none;cursor:pointer;display:grid;place-items:center}
+:root[data-scheme="dark"] #plakatView .ph-mv .ph-ms-fact .ph-ms-more{background:#f1eeff}
+#plakatView .ph-ms-more svg{color:var(--mc);display:block;transition:transform .4s}
+:root[data-scheme="dark"] #plakatView .ph-ms-more svg{color:#0b0b14}
+#plakatView .ph-ms-more.spin svg{transform:rotate(360deg)}
+/* Kuu alguse kaart (avalehe 2. rea all, mõlemas veerus) ja Kuu lehe tulpade nupp (pk-arr pk-msum, noolte kõrval). */
+#plakatView .ph-row2.ph-row2-ms{grid-template-rows:minmax(0,1fr) auto;padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+#plakatView .ph-row2-ms .ph-slab{padding-bottom:40px;border-radius:26px}
+#plakatView .ph-row2-ms .ph-hint{bottom:14px}
+#plakatView .ph-ms-card[hidden]{display:none}
+#plakatView .ph-ms-card{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:0;margin:0;padding:12px 14px 12px 16px;border:0;border-radius:22px;background:var(--mc);color:var(--mon);box-shadow:none;text-align:left;cursor:pointer;font:inherit}
+#plakatView .ph-ms-ct{display:flex;flex-direction:column;gap:3px}
+#plakatView .ph-ms-ct b{font:800 26px/1 'Sora',sans-serif;letter-spacing:-.04em}
+#plakatView .ph-ms-cgo{flex:none;width:38px;height:38px;border-radius:50%;background:#14130f;color:var(--mc);display:grid;place-items:center}
+@media (prefers-reduced-motion:reduce){#plakatView .ph-ms-more svg{transition:none}}
+/* Kuu kokkuvõtte tagasinupp sama mis ↻: must ring kuu värvi noolega (tumedas hele ring). */
+#plakatView .ph-mv .ph-back{background:#14130f;color:var(--mc);border:0}
+:root[data-scheme="dark"] #plakatView .ph-mv .ph-back{background:#f1eeff;color:#0b0b14}
 /* Inimesed (genereeritud work/people.json põhjal) */
 .saved-person.person-eia{background:linear-gradient(135deg,#fde047,#f59e0b);color:#422c00;box-shadow:0 3px 10px rgba(245,158,11,0.35)}
 .chip-eia{--chip:#f59e0b;--chip-bg:linear-gradient(135deg,#fde047,#f59e0b)}
@@ -2964,6 +3010,11 @@ function plakatMonthDraw(page,view,pager,items,today,dir){
   todayB.onclick=()=>{const was=plakatMonth;plakatMonth=today.slice(0,7);plakatSel=today;plakatMonthDraw(page,view,pager,items,today,was<plakatMonth?-1:1);};
   const ABBR=['Jaan','Veebr','Märts','Apr','Mai','Juuni','Juuli','Aug','Sept','Okt','Nov','Dets'];
   titleTrack.append(...[prevM,plakatMonth,nextM].map(mon=>el('b','',ABBR[+mon.slice(5,7)-1])));titleBox.append(titleTrack);
+  // Kuu kokkuvõte (plakat-month-stats.js): tulpade ikooniga nupp noolte kõrval, ainult möödunud ja jooksval kuul; lisaruumi ei võta.
+  if(typeof plakatOpenMonthSummary==='function'&&plakatMonth<=today.slice(0,7)){const ym=plakatMonth,sumB=el('button','pk-arr pk-msum');sumB.type='button';
+   sumB.setAttribute('aria-label',pkMonthLinkLabel(ym,today));sumB.title=pkMonthLinkLabel(ym,today);
+   sumB.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 19v-6M12 19V6M18 19v-9"/></svg>';
+   sumB.onclick=()=>plakatOpenMonthSummary(ym);arrs.append(sumB);}
   arrs.append(todayB,prevB,nextB);mr.append(el('small','',String(y)),arrs);head.append(titleBox,mr);}
  // Ühe kuu ruudustik (mon = 'YYYY-MM'); naaberkuud on ainult libistamiseks (inert).
  const buildGrid=mon=>{
@@ -3591,6 +3642,10 @@ function plakatHome(view,pager,items,today){
  tasks.setAttribute('role','button');tasks.tabIndex=0;monthSlab.setAttribute('role','button');monthSlab.tabIndex=0;
  row2.append(tasks,monthSlab);
  let tov=phTasksPage(items,today,plakatHomeCloseTasks);
+ const mov=typeof phMonthPage==='function'?phMonthPage(items,today,plakatHomeCloseMonth):null;
+ // Kuu alguse kaart (plakat-month-stats.js): 1.–7. päeval, kuni eelmise kuu kokkuvõte on vaadatud; muidu peidus.
+ const mcard=mov&&typeof phMonthCard==='function'?phMonthCard(today,()=>plakatHomeOpenMonth(mov,pkMsAddMonths(today.slice(0,7),-1))):null;
+ if(mcard)row2.append(mcard);
  // kuu slaab: täpiruudustik
  {
   const ym=today.slice(0,7),first=ym+'-01',y=+ym.slice(0,4),m=+ym.slice(5,7);
@@ -3611,7 +3666,7 @@ function plakatHome(view,pager,items,today){
   monthSlab.onclick=()=>plakatHomeGoto(view,pager,pager.children.length-1,monthSlab);
   monthSlab.onkeydown=event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();monthSlab.onclick();}};
  }
- root.append(zone,week,row2,tov);
+ root.append(zone,week,row2,tov);if(mov)root.append(mov);
  const paint=()=>{
   const n=tallinnNow(),info=phHome(items,today,n);
   const sel=plakatHomeSel&&plakatHomeSel!==info.day&&plakatHomeSel>=today&&plakatHomeSel<=addDays(today,6)?plakatHomeSel:'';
@@ -3659,6 +3714,7 @@ function plakatHome(view,pager,items,today){
   // ülesannete leht uuesti (loendurid)
   const fresh=phTasksPage(items,today,plakatHomeCloseTasks);fresh.classList.toggle('open',plakatHomeOv==='tasks');
   tov.replaceWith(fresh);tov=fresh;
+  if(mcard){mcard.hidden=!pkMonthNew(today);row2.classList.toggle('ph-row2-ms',!mcard.hidden);}
   plakatHomeSync(view,pager);
  };
  tasks.onclick=()=>{plakatHomeOv='tasks';tov.classList.add('open');if(typeof pkNav!=='undefined')pkNav.push('tasks',plakatHomeCloseTasks);};
@@ -3668,6 +3724,7 @@ function plakatHome(view,pager,items,today){
  tab.onclick=event=>{event.stopPropagation();plakatHomeSel='';paint();};
  [a,b].forEach(layer=>{layer.onkeydown=event=>{if((event.key==='Enter'||event.key===' ')&&event.target===layer){event.preventDefault();layer.onclick();}};});
  if(plakatHomeOv==='tasks')tov.classList.add('open','instant');
+ if(plakatHomeOv==='month'&&mov){mov.classList.add('open','instant');if(mov.pkRender)mov.pkRender();}
  if(!plakatHomeAnimated){root.classList.add('ph-go');plakatHomeAnimated=true;}
  paint();
  plakatHomePaint=paint;
@@ -3675,6 +3732,151 @@ function plakatHome(view,pager,items,today){
 }
 if(typeof setInterval==='function')setInterval(()=>{try{const home=document.getElementById('pkHome')||document.querySelector('#plakatView .pk-home');if(home&&document.visibilityState==='visible'&&plakatHomePaint&&document.querySelector('#plakatView.week-open'))plakatHomePaint();}catch(_){}},30000);
 // === /ÜLEVAADE ===
+// === KUU KOKKUVÕTE (Plakat, 18.12) === Kuu statistika ülevaate andmetest (põhitabelis on viimased 12 kuud, vt PereArchive.gs), ilma serverita.
+// Read: üritused, sünnipäevad (ilma nimedeta), õhtud kodust väljas (+ nädalavahetuse päevad plaaniga), tehtud ülesanded; igal real võrdlus
+// eelmise kuuga ja kuni 12 kuu tulbad. All tihedaim nädal ja vahetatav fun fact. Leht avaneb kuu slaabi „Kokkuvõte” nupust (alati, ka jooksev kuu);
+// Ligipääs: Kuu lehe päises tulpade nupp noolte kõrval (iga möödunud/jooksev kuu); kuu 1.–7. päeval avalehel kaart „November kokku”,
+// kuni eelmise kuu kokkuvõte on vaadatud (localStorage pere-month-seen).
+const PK_MS_WD=['P','E','T','K','N','R','L'],PK_MS_MON=['jaanuar','veebruar','märts','aprill','mai','juuni','juuli','august','september','oktoober','november','detsember'];
+const PK_MS_GEN=['jaanuari','veebruari','märtsi','aprilli','mai','juuni','juuli','augusti','septembri','oktoobri','novembri','detsembri'];
+const PK_MS_IN=['jaanuaris','veebruaris','märtsis','aprillis','mais','juunis','juulis','augustis','septembris','oktoobris','novembris','detsembris'];
+function pkMsAddMonths(ym,n){const y=+ym.slice(0,4),m=+ym.slice(5,7)-1+n,d=new Date(Date.UTC(y,m,1,12));return d.toISOString().slice(0,7);}
+function pkMsDays(ym){const y=+ym.slice(0,4),m=+ym.slice(5,7);return new Date(Date.UTC(y,m,0,12)).getUTCDate();}
+function pkMsAdd(date,n){const d=new Date(date+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
+function pkMsDow(date){return new Date(date+'T12:00:00Z').getUTCDay();}
+function pkMsDay(date){return PK_MS_WD[pkMsDow(date)]+' '+(+date.slice(8,10))+'.'+(+date.slice(5,7));}
+function pkMsTime(t){const m=/^(\d{1,2}):(\d{2})$/.exec(t||'');return m?(+m[1])+'.'+m[2]:'';}
+function pkMsBirthday(item){return /sünnipäev|sünnaka|birthday|\bsünna\b/i.test(item.title||'');}
+// Ühe kuu numbrid. Mitmepäevane üritus loetakse alguskuupäeva järgi; nädalavahetuse „plaaniga” päev arvestab ka mitmepäevase katet.
+function pkMonthStats(items,ym,today){
+ const days=pkMsDays(ym),first=ym+'-01',last=ym+'-'+String(days).padStart(2,'0');
+ const events=items.filter(item=>item.kind==='event'&&item.date&&item.date.slice(0,7)===ym);
+ const allEvents=items.filter(item=>item.kind==='event'&&item.date&&item.date<=last&&(item.endDate||item.date)>=first);
+ const tasks=items.filter(item=>(item.kind==='task'||item.kind==='invoice')&&item.deadline&&item.deadline.slice(0,7)===ym);
+ const evenings=new Set(events.filter(item=>item.time&&item.time>='17:00').map(item=>item.date));
+ const covered=new Set();allEvents.forEach(item=>{let d=item.date<first?first:item.date;const end=(item.endDate&&item.endDate>item.date?item.endDate:item.date);for(let k=0;k<40&&d<=end&&d<=last;k++){covered.add(d);d=pkMsAdd(d,1);}});
+ let weekendDays=0,weekendPlanned=0;const weekends=[];
+ for(let n=1;n<=days;n++){const date=ym+'-'+String(n).padStart(2,'0'),dow=pkMsDow(date);if(dow===6||dow===0){weekendDays++;if(covered.has(date))weekendPlanned++;if(dow===6)weekends.push([date,pkMsAdd(date,1)]);}}
+ const done=tasks.filter(item=>item.status==='Tehtud').length,missed=tasks.filter(item=>item.status!=='Tehtud'&&today&&item.deadline<today).length;
+ // Tihedaim nädal (E–P), loetakse selle kuu üritused ja tähtajad.
+ const perWeek=new Map();
+ [...events.map(item=>item.date),...tasks.map(item=>item.deadline)].forEach(date=>{const start=pkMsAdd(date,-((pkMsDow(date)+6)%7));perWeek.set(start,(perWeek.get(start)||0)+1);});
+ let busy=null;perWeek.forEach((count,start)=>{if(!busy||count>busy.count||(count===busy.count&&start<busy.start))busy={start,end:pkMsAdd(start,6),count};});
+ return {ym,events:events.length,birthdays:events.filter(pkMsBirthday).length,evenings:evenings.size,weekendDays,weekendPlanned,
+  tasks:tasks.length,done,missed,busy,list:events,weekends:weekends.filter(([sat])=>sat<=last),covered};
+}
+// Fun factid: ainult need, mille kohta andmeid on (vähemalt 4 kandidaati, kui kuu on tihe). Järjekord on kindel, et „↻” käiks läbi kõik.
+function pkMonthFacts(stats,history){
+ const facts=[],list=stats.list,timed=list.filter(item=>item.time);
+ const rec=history.filter(h=>h.events>0);
+ if(rec.length>=3&&stats.events>0&&stats.events===Math.max(...rec.map(h=>h.events))&&rec.filter(h=>h.events===stats.events).length===1)facts.push('Tihedaim kuu viimase '+rec.length+' kuu jooksul – '+stats.events+' üritust.');
+ if(timed.length){const early=timed.slice().sort((a,b)=>a.time.localeCompare(b.time))[0];if(early.time<'09:00')facts.push('Kõige varasem algus: '+pkMsTime(early.time)+' – '+early.title+' ('+pkMsDay(early.date)+').');}
+ const ends=list.map(item=>({item,end:item.endTime&&(!item.endDate||item.endDate===item.date)?item.endTime:item.time})).filter(x=>x.end).sort((a,b)=>b.end.localeCompare(a.end));
+ if(ends.length&&ends[0].end>='20:00')facts.push('Kõige hilisem: '+pkMsTime(ends[0].end)+' – '+ends[0].item.title+' ('+pkMsDay(ends[0].item.date)+').');
+ const long=list.filter(item=>item.endDate&&item.endDate>item.date).map(item=>({item,days:Math.round((Date.parse(item.endDate)-Date.parse(item.date))/86400000)+1})).sort((a,b)=>b.days-a.days)[0];
+ if(long)facts.push('Pikim üritus: '+long.item.title+', '+long.days+' päeva.');
+ const perDay=new Map();list.forEach(item=>perDay.set(item.date,(perDay.get(item.date)||0)+1));
+ const top=[...perDay].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))[0];if(top&&top[1]>=3)facts.push('Kõige tihedam päev: '+pkMsDay(top[0])+' – '+top[1]+' üritust.');
+ const places=new Map();list.forEach(item=>{const p=String(item.location||'').split(',')[0].trim();if(p)places.set(p,(places.get(p)||0)+1);});
+ const place=[...places].sort((a,b)=>b[1]-a[1])[0];if(place&&place[1]>=2)facts.push('Kõige sagedasem koht: '+place[0]+' ×'+place[1]+'.');
+ const free=stats.weekends.filter(([sat,sun])=>!stats.covered.has(sat)&&!stats.covered.has(sun)).length;
+ if(stats.weekends.length)facts.push(free?(free===1?'Üks täiesti vaba nädalavahetus.':free+' täiesti vaba nädalavahetust.'):'Ühtegi täiesti vaba nädalavahetust polnud.');
+ if(stats.birthdays>=2)facts.push(stats.birthdays+' sünnipäeva ühe kuuga.');
+ if(!facts.length)facts.push('Rahulik kuu – '+(stats.events?stats.events+' üritust.':'ühtegi üritust.'));
+ return facts;
+}
+// Tulpade ajalugu: kuni 12 kuud kuni valitud kuuni, alates esimesest kuust, kus on mõni kirje.
+function pkMonthHistory(items,ym,today){
+ const dates=items.map(item=>item.kind==='event'?item.date:item.deadline).filter(Boolean).sort();
+ const start=dates.length?dates[0].slice(0,7):ym,out=[];
+ for(let k=11;k>=0;k--){const m=pkMsAddMonths(ym,-k);if(m<start)continue;out.push(pkMonthStats(items,m,today));}
+ return out;
+}
+let pkMsMonth='',pkMsFact=0;
+function pkMonthDefault(today){return +today.slice(8,10)<=7?pkMsAddMonths(today.slice(0,7),-1):today.slice(0,7);}
+function pkMonthSeen(){try{return localStorage.getItem('pere-month-seen')||'';}catch(_){return '';}}
+// Kuu algus (1.–7.) ja eelmise kuu kokkuvõte vaatamata → nupp esile.
+function pkMonthNew(today){return +today.slice(8,10)<=7&&pkMonthSeen()!==pkMsAddMonths(today.slice(0,7),-1);}
+function pkMonthColor(ym){const c=PLAKAT_DAYS[(+ym.slice(5,7)+3)%7];return {color:c[1],on:c[2]};}
+function phMonthPage(items,today,close){
+ const ov=phEl('div','ph-ov ph-mv');ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Kuu kokkuvõte');
+ const firstYm=(items.map(item=>item.kind==='event'?item.date:item.deadline).filter(Boolean).sort()[0]||today).slice(0,7);
+ const render=()=>{
+  const ym=pkMsMonth||pkMonthDefault(today),hist=pkMonthHistory(items,ym,today),s=hist[hist.length-1],prev=hist.length>1?hist[hist.length-2]:null;
+  const col=pkMonthColor(ym);ov.style.setProperty('--mc',col.color);ov.style.setProperty('--mon',col.on);
+  const running=ym===today.slice(0,7);
+  const bar=phEl('div','ph-ovt'),nav=phEl('div','ph-ms-nav');
+  const arrow=(dir,label,enabled)=>{const b=phEl('button','ph-ms-arrow');b.type='button';b.setAttribute('aria-label',label);b.disabled=!enabled;
+   b.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(dir<0?'M15 6l-6 6 6 6':'M9 6l6 6-6 6')+'"/></svg>';
+   b.onclick=event=>{event.stopPropagation();pkMsMonth=pkMsAddMonths(ym,dir);pkMsFact=0;render();};return b;};
+  nav.append(arrow(-1,'Eelmine kuu',ym>firstYm),arrow(1,'Järgmine kuu',ym<today.slice(0,7)));
+  bar.append(phEl('span','ph-mono','Kuu kokkuvõte'),nav);
+  const head=phEl('div','ph-ms-head');head.append(phEl('b','',PK_MS_MON[+ym.slice(5,7)-1].replace(/^./,c=>c.toUpperCase())));
+  head.append(phEl('small','',ym.slice(0,4)+' · '+(running?'jooksev kuu, '+(pkMsDays(ym)-(+today.slice(8,10)))+' päeva veel':pkMsDays(ym)+' päeva')));
+  const prevIn=prev?PK_MS_IN[+prev.ym.slice(5,7)-1]:'';
+  const cmp=(key,unit)=>{if(!prev)return 'esimene kuu';const a=s[key],b=prev[key];if(hist.length>=3&&a>0&&a===Math.max(...hist.map(h=>h[key]))&&hist.filter(h=>h[key]===a).length===1)return 'kuu rekord';return a===b?'sama mis '+prevIn:(a>b?'▲ ':'▼ ')+Math.abs(a-b)+(unit||'')+' vs '+prevIn;};
+  const row=(label,value,note,key,series)=>{
+   const r=phEl('div','ph-ms-row'),left=phEl('div'),right=phEl('div','ph-ms-chart');
+   left.append(phEl('span','ph-mono',label),phEl('b','ph-ms-num',value));const n=phEl('small','ph-ms-cmp');note.forEach((line,k)=>{if(k)n.append(document.createElement('br'));n.append(document.createTextNode(line));});left.append(n);
+   const bars=phEl('div','ph-ms-bars'),labels=phEl('div','ph-ms-lab'),vals=series||hist.map(h=>h[key]),max=Math.max(1,...vals);
+   // Alati 12 pesa: andmeteta kuud (enne esimest kirjet) kahvatu joonena, et lühike ajalugu ei teeks laiu plokke.
+   for(let k=0;k<12;k++){const at=k-(12-vals.length),m=pkMsAddMonths(ym,k-11),cur=k===11,i=phEl('i',cur?'cur':at<0?'none':'');
+    i.style.height=at<0?'':Math.max(8,Math.round(vals[at]/max*100))+'%';bars.append(i);labels.append(phEl('span',cur?'cur':'',PK_MS_MON[+m.slice(5,7)-1].charAt(0).toUpperCase()));}
+   right.append(bars,labels);r.append(left,right);return r;};
+  const rows=[
+   row('Üritusi',String(s.events),[cmp('events')],'events'),
+   row('Sünnipäevi',String(s.birthdays),[cmp('birthdays')],'birthdays'),
+   row('Õhtuid kodust väljas',String(s.evenings),[cmp('evenings'),'nädalavahetusi plaaniga '+s.weekendPlanned+'/'+s.weekendDays+' päeva'],'evenings'),
+   row('Ülesanded tehtud',s.done+'/'+s.tasks,[s.tasks?Math.round(s.done/s.tasks*100)+'%'+(s.missed?' · '+s.missed+' jäi tegemata':''):'tähtajaga ülesandeid polnud'],'done')
+  ];
+  const busy=phEl('div','ph-ms-busy');busy.append(phEl('span','ph-mono','Tihedaim nädal'));
+  busy.append(phEl('b','',s.busy?(+s.busy.start.slice(8,10))+'.'+(s.busy.start.slice(5,7)!==s.busy.end.slice(5,7)?(+s.busy.start.slice(5,7))+'.':'')+'–'+(+s.busy.end.slice(8,10))+'.'+(+s.busy.end.slice(5,7))+' · '+s.busy.count+(s.busy.count===1?' asi':' asja'):'—'));
+  const facts=pkMonthFacts(s,hist),fact=phEl('div','ph-ms-fact'),ft=phEl('p','',facts[pkMsFact%facts.length]);
+  fact.append(phEl('span','ph-mono','★ Fun fact'),ft);
+  if(facts.length>1){const more=phEl('button','ph-ms-more');more.type='button';more.setAttribute('aria-label','Järgmine fun fact');
+   more.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>';
+   more.onclick=event=>{event.stopPropagation();pkMsFact++;ft.textContent=facts[pkMsFact%facts.length];more.classList.remove('spin');void more.offsetWidth;more.classList.add('spin');};fact.append(more);}
+  const back=phEl('button','ph-back');back.type='button';back.setAttribute('aria-label','Tagasi ülevaatesse');back.title='Tagasi ülevaatesse';
+  back.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  back.onclick=event=>{event.stopPropagation();close();};
+  ov.replaceChildren(bar,head,...rows,busy,fact,back);
+  // Eelmise kuu kokkuvõte vaadatud → kuu alguse esiletõst kaob.
+  if(ov.classList.contains('open')&&ym===pkMsAddMonths(today.slice(0,7),-1)){try{localStorage.setItem('pere-month-seen',ym);}catch(_){}}
+ };
+ ov.pkRender=render;render();
+ return ov;
+}
+function plakatHomeCloseMonth(){
+ plakatHomeOv='';const open=document.querySelector('#plakatView .ph-mv');if(open)open.classList.remove('open');
+ // Kuu lehelt avatud leht tõsteti #plakatView alla (avaleht on siis nihutatud); pärast sulgemise animatsiooni tagasi avalehele.
+ if(open&&open.pkHome){const home=open.pkHome;open.pkHome=null;setTimeout(()=>{if(!open.classList.contains('open')&&home.isConnected)home.append(open);},600);}
+ if(typeof pkNav!=='undefined')pkNav.drop('month');
+ try{if(plakatHomePaint)plakatHomePaint();}catch(_){}
+}
+function plakatHomeOpenMonth(ov,ym){
+ plakatHomeOv='month';pkMsMonth=ym||'';pkMsFact=0;ov.classList.add('open');if(ov.pkRender)ov.pkRender();
+ if(typeof pkNav!=='undefined')pkNav.push('month',plakatHomeCloseMonth);
+}
+// Kuu lehe rida (plakat-month.js): avab sama lehe valitud kuuga.
+function plakatOpenMonthSummary(ym){
+ const ov=document.querySelector('#plakatView .ph-mv'),view=document.getElementById('plakatView');if(!ov)return;
+ // Avaleht (.pk-home) on Kuu lehel transform'iga ekraanist väljas → fixed leht oleks ka; tõsta ajutiselt #plakatView alla.
+ const home=ov.parentElement;if(view&&home&&home!==view&&getComputedStyle(home).transform!=='none'){ov.pkHome=home;view.append(ov);void ov.offsetWidth;}
+ plakatHomeOpenMonth(ov,ym);
+}
+function pkMonthLinkLabel(ym,today){return PK_MS_GEN[+ym.slice(5,7)-1].replace(/^./,c=>c.toUpperCase())+' kokkuvõte'+(ym===today.slice(0,7)?' · seni':'');}
+// Kuu alguse kaart avalehel (kuu värvis): „KUU KOKKU / November ›”.
+function phMonthCard(today,open){
+ const ym=pkMsAddMonths(today.slice(0,7),-1),col=pkMonthColor(ym),name=PK_MS_MON[+ym.slice(5,7)-1].replace(/^./,c=>c.toUpperCase());
+ const card=phEl('button','ph-ms-card');card.type='button';card.setAttribute('aria-label',name+' kokku – vaata kuu kokkuvõtet');
+ card.style.setProperty('--mc',col.color);card.style.setProperty('--mon',col.on);
+ const txt=phEl('span','ph-ms-ct');txt.append(phEl('span','ph-mono','Kuu kokku'),phEl('b','',name));
+ const go=phEl('span','ph-ms-cgo');go.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+ card.append(txt,go);card.hidden=!pkMonthNew(today);
+ card.onclick=event=>{event.stopPropagation();open();};
+ return card;
+}
+// === /KUU KOKKUVÕTE ===
 // === TAGASINUPP === Ajaloo haldur: iga ava kiht (otsing, Sisesta/E-kirjad vahekaart, ülesannete leht, päeva leht ülevaatelt, muutmine)
 // lisab brauseri ajaloo kirje, nii et telefoni tagasinupp/-žest (popstate) sulgeb pealmise kihi, mitte ei sulge äppi. Juurtasemel (ülevaade
 // ilma kihtideta) toimib tagasinupp nagu varem. Kiht, mille kasutaja ise sulgeb, eemaldab oma kirje (drop). Operatsioonid on järjekorras:
