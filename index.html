@@ -2093,6 +2093,19 @@ textarea::placeholder,input::placeholder{color:color-mix(in srgb,var(--muted) 88
 :root[data-plakat="1"] .undo-toast.save-bar button{background:#fff;color:#14130f;border-color:transparent;font-family:inherit}
 :root[data-plakat="1"][data-scheme="dark"] .undo-toast.save-bar{background:#f1eeff;color:#14130f}
 :root[data-plakat="1"][data-scheme="dark"] .undo-toast.save-bar button{background:#14130f;color:#fff}
+/* Kuuvahetuse rebitav leht (plakat-month-tear.js): must paber kuu värvi tekstiga, tumedas kuu värvi paber – alt tuleva kokkuvõtte vastand. */
+#plakatView .ph-tear{--st:calc(env(safe-area-inset-top) + 24px);--tb:#14130f;--ti:var(--mc);--ts:#fff;position:fixed;inset:0;z-index:20;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+:root[data-scheme="dark"] #plakatView .ph-tear{--tb:var(--mc);--ti:var(--mon);--ts:var(--mon)}
+#plakatView .ph-tear .ph-mono{color:var(--ts)}
+#plakatView .ph-tear-sheet{position:absolute;inset:0;box-sizing:border-box;padding:calc(env(safe-area-inset-top) + 64px) max(20px,calc((100vw - 560px)/2)) calc(112px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:flex-start;background:var(--tb);color:var(--ti);transform-origin:100% 0;cursor:grab;touch-action:none;will-change:transform}
+#plakatView .ph-tear-stub{position:absolute;inset:0 0 auto;height:calc(var(--st) + 14px);box-sizing:border-box;padding-top:calc(env(safe-area-inset-top) + 9px);display:flex;justify-content:space-around;background:var(--tb);pointer-events:none}
+#plakatView .ph-tear-stub i{width:9px;height:9px;border-radius:50%;background:var(--ti)}
+#plakatView .ph-tear-n{font:800 clamp(150px,52vw,240px)/.9 'Sora',sans-serif;letter-spacing:-.08em;margin:14px 0 10px -.04em}
+#plakatView .ph-tear-m{font:800 clamp(40px,14vw,60px)/1 'Sora',sans-serif;letter-spacing:-.05em;margin-bottom:12px}
+#plakatView .ph-tear-foot{margin-top:auto;align-self:stretch;display:flex;align-items:center;justify-content:space-between;gap:12px}
+#plakatView .ph-tear-foot button{min-height:44px;margin:0;border:0;box-shadow:none;border-radius:99px;font:700 15px/1 'Sora',sans-serif;cursor:pointer}
+#plakatView .ph-tear-go{padding:0;background:none;color:var(--ts);touch-action:none}
+#plakatView .ph-tear-later{padding:0 20px;background:var(--ts);color:var(--tb)}
 /* Inimesed (genereeritud work/people.json põhjal) */
 .saved-person.person-eia{background:linear-gradient(135deg,#fde047,#f59e0b);color:#422c00;box-shadow:0 3px 10px rgba(245,158,11,0.35)}
 .chip-eia{--chip:#f59e0b;--chip-bg:linear-gradient(135deg,#fde047,#f59e0b)}
@@ -3800,6 +3813,8 @@ function plakatHome(view,pager,items,today){
  if(!plakatHomeAnimated){root.classList.add('ph-go');plakatHomeAnimated=true;}
  paint();
  plakatHomePaint=paint;
+ // Uue kuu esimene avamine: vana kuu rebitav leht (plakat-month-tear.js).
+ if(typeof phMonthTear==='function')phMonthTear(root,mov,items,today);
  return root;
 }
 if(typeof setInterval==='function')setInterval(()=>{try{const home=document.getElementById('pkHome')||document.querySelector('#plakatView .pk-home');if(home&&document.visibilityState==='visible'&&plakatHomePaint&&document.querySelector('#plakatView.week-open'))plakatHomePaint();}catch(_){}},30000);
@@ -3949,6 +3964,70 @@ function phMonthCard(today,open){
  return card;
 }
 // === /KUU KOKKUVÕTE ===
+// === KUUVAHETUSE REBITAV LEHT (Plakat, 22.12) === Uue kuu esimesel avamisel (1.–7. päeval) on ülevaate ees vana kuu leht; alla tõmmates see
+// rebeneb ja alt tuleb kuu kokkuvõte (.ph-mv, plakat-month-stats.js). Puudutus rebib kohe, „Hiljem” viib otse ülevaatesse (kuu alguse kaart jääb).
+// Üks kord kuus igas seadmes (localStorage pere-month-torn); ei ilmu, kui kokkuvõte on juba vaadatud või vanas kuus polnud midagi.
+// Leht on püsiv sõlm: ülevaade ehitatakse serveri vastuse saabudes uuesti ja pooleliolev tõmme peab selle üle elama (kuulajad window küljes).
+const PK_TEAR_GO=150,PK_TEAR_ENOUGH=80;
+let pkTear=null,pkTornYm='';
+function pkTearDone(ym){pkTornYm=ym;try{localStorage.setItem('pere-month-torn',ym);}catch(_){}}
+// Vana kuu (YYYY-MM), mille leht on veel rebimata, või ''.
+function pkTearDue(items,today){
+ const ym=pkMsAddMonths(today.slice(0,7),-1);let torn=pkTornYm;try{torn=localStorage.getItem('pere-month-torn')||torn;}catch(_){}
+ if(!pkMonthNew(today)||torn===ym)return '';
+ const s=pkMonthStats(items,ym,today);return s.events+s.tasks?ym:'';
+}
+// Sakiline serv: leht ja üles jääv riba kasutavad sama joont.
+function pkTearEdge(){const out=[];for(let k=0;k<=34;k++)out.push([(k/34*100).toFixed(2)+'%','calc(var(--st) + '+(((k*7)%5)*1.6+(k%2?4:0)).toFixed(1)+'px)']);return out;}
+function phTearNode(ym){
+ const edge=pkTearEdge(),down=edge.map(p=>p.join(' ')).join(','),up=edge.slice().reverse().map(p=>p.join(' ')).join(',');
+ const col=pkMonthColor(ym),name=PK_MS_MON[+ym.slice(5,7)-1].replace(/^./,c=>c.toUpperCase());
+ const node=phEl('div','ph-tear'),stub=phEl('div','ph-tear-stub'),sheet=phEl('div','ph-tear-sheet');
+ node.style.setProperty('--mc',col.color);node.style.setProperty('--mon',col.on);
+ for(let k=0;k<4;k++)stub.append(phEl('i'));stub.style.clipPath='polygon(0 0,100% 0,'+up+')';
+ sheet.append(phEl('span','ph-mono','Kuu sai läbi'),phEl('b','ph-tear-n',String(pkMsDays(ym))),phEl('b','ph-tear-m',name),phEl('span','ph-mono',ym.slice(0,4)));
+ const foot=phEl('div','ph-tear-foot'),go=phEl('button','ph-tear-go','Tõmba leht alla'),later=phEl('button','ph-tear-later','Hiljem');go.type=later.type='button';
+ go.setAttribute('aria-label','Rebi '+name.toLowerCase()+' ära ja vaata kuu kokkuvõtet');later.setAttribute('aria-label','Hiljem, ava ülevaade');foot.append(go,later);sheet.append(foot);
+ node.append(sheet,stub);
+ const state={ym,node,mov:null,over:false},calm=()=>typeof reducedMotion==='function'&&reducedMotion();let y0=null,id=null,d=0,step=0;
+ const place=()=>{const on=d>6;sheet.style.clipPath=on?'polygon('+down+',100% 100%,0 100%)':'';sheet.style.transform=on?'translateY('+(d*.3).toFixed(1)+'px) rotate('+(-Math.min(9,d*.055)).toFixed(2)+'deg)':'';};
+ const finish=(summary,quick)=>{
+  if(state.over)return;state.over=true;y0=null;pkTearDone(ym);
+  if(state.mov){state.mov.inert=false;if(summary)plakatHomeOpenMonth(state.mov,ym);else state.mov.classList.remove('open');}
+  const end=()=>{node.remove();if(state.mov)state.mov.classList.remove('instant');if(pkTear===state)pkTear=null;};
+  if(summary)try{if(navigator.vibrate)navigator.vibrate(quick?10:[12,30,22]);}catch(_){}
+  if(calm()||typeof sheet.animate!=='function'){end();return;}
+  const ms=quick?300:520,from=sheet.style.transform||'none';sheet.style.clipPath='polygon('+down+',100% 100%,0 100%)';node.style.pointerEvents='none';
+  sheet.animate([{transform:from},{transform:'translate(-8vw,112vh) rotate(-24deg)'}],{duration:ms,easing:'cubic-bezier(.5,0,.9,.6)',fill:'forwards'});
+  stub.animate([{transform:'none'},{transform:'none',offset:.5},{transform:'translateY(-100%)'}],{duration:ms,fill:'forwards'});
+  setTimeout(end,ms);
+ };
+ sheet.addEventListener('pointerdown',event=>{if(state.over||y0!==null||event.button>0||(event.target.closest&&event.target.closest('button')&&event.target!==go))return;y0=event.clientY;id=event.pointerId;d=0;step=0;sheet.style.transition='';});
+ const move=event=>{
+  if(!node.isConnected&&pkTear!==state){removeEventListener('pointermove',move);removeEventListener('pointerup',up2);removeEventListener('pointercancel',cancel);return;}
+  if(y0===null||event.pointerId!==id)return;d=Math.max(0,event.clientY-y0);place();
+  if(Math.floor(d/35)>step){step=Math.floor(d/35);if(typeof pereHaptic==='function')pereHaptic('tick');}
+  if(d>PK_TEAR_GO)finish(true,false);
+ };
+ const back=()=>{y0=null;d=0;if(!calm())sheet.style.transition='transform .25s ease-out';sheet.style.transform='none';setTimeout(()=>{if(y0===null&&!state.over)sheet.style.clipPath='';},250);};
+ const up2=event=>{if(y0===null||event.pointerId!==id)return;const moved=Math.abs(event.clientY-y0);if(moved<6)finish(true,true);else if(d>PK_TEAR_ENOUGH)finish(true,false);else back();};
+ const cancel=event=>{if(y0!==null&&event.pointerId===id)back();};
+ addEventListener('pointermove',move);addEventListener('pointerup',up2);addEventListener('pointercancel',cancel);
+ node.addEventListener('click',event=>event.stopPropagation());
+ go.onclick=()=>finish(true,true);later.onclick=()=>finish(false,true);
+ return state;
+}
+// Kutsub plakatHome iga ehituse lõpus.
+function phMonthTear(root,mov,items,today){
+ if(!mov)return;
+ if(pkTear&&pkTear.over){root.append(pkTear.node);return;}
+ const ym=plakatHomeOv?'':pkTearDue(items,today);
+ if(!ym){if(pkTear){pkTear.node.remove();pkTear=null;}return;}
+ if(!pkTear||pkTear.ym!==ym)pkTear=phTearNode(ym);
+ // Kokkuvõte on lehe all kohe olemas (paistab rebimise ajal), aga vaadatuks loetakse see alles pärast rebimist.
+ pkTear.mov=mov;mov.classList.add('open','instant');mov.inert=true;root.append(pkTear.node);
+}
+// === /REBITAV LEHT ===
 // === TAGASINUPP === Ajaloo haldur: iga ava kiht (otsing, Sisesta/E-kirjad vahekaart, ülesannete leht, päeva leht ülevaatelt, muutmine)
 // lisab brauseri ajaloo kirje, nii et telefoni tagasinupp/-žest (popstate) sulgeb pealmise kihi, mitte ei sulge äppi. Juurtasemel (ülevaade
 // ilma kihtideta) toimib tagasinupp nagu varem. Kiht, mille kasutaja ise sulgeb, eemaldab oma kirje (drop). Operatsioonid on järjekorras:
@@ -5452,7 +5531,7 @@ $('searchInput').onkeydown=event=>{if(event.key==='Enter'){event.preventDefault(
   if(scrolledInside(target))return true;
   const login=document.getElementById('loginOverlay');if(login&&!login.hidden)return true;
   if(document.getElementById('splash'))return true;
-  const tag=target&&target.closest?target.closest('textarea,select,input,details,.editing,#personChips,.cal-quick'):null;return !!tag;
+  const tag=target&&target.closest?target.closest('textarea,select,input,details,.editing,#personChips,.cal-quick,.ph-tear'):null;return !!tag;
  };
  function place(dist){node.style.transform='translateY('+(dist-60)+'px)';node.style.opacity=String(Math.min(1,dist/40));icon().style.transform='rotate('+Math.min(180,Math.round(dist/THRESH*180))+'deg)';}
  function reset(){node.classList.add('anim');node.classList.remove('ready','spin');node.style.transform='translateY(-60px)';node.style.opacity='0';icon().style.transform='';setTimeout(()=>node.classList.remove('anim'),300);}
@@ -6409,7 +6488,7 @@ if(typeof initTileToggle==='function')initTileToggle();
 if(typeof initSwipeToggle==='function')initSwipeToggle();
 if(typeof initPlakatToggle==='function')initPlakatToggle();
 pereApplyStart();</script>
-<script>window.PERE_BUILD="95f491f0cd95";
+<script>window.PERE_BUILD="fb87729bcd26";
 (function(){
  const LONG=10*60000;let hiddenAt=0,touched=0;
  ['pointerdown','keydown'].forEach(type=>document.addEventListener(type,()=>{touched=Date.now();},{capture:true,passive:true}));
