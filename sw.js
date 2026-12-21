@@ -1,7 +1,8 @@
-// Ainult äpi enda failid: võrk eelkõige, vahemälu varuks. API, fondid ja Google'i login lähevad otse võrku.
-const CACHE='pere-shell-v2',FILES=['./','index.html','config.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png'];
-self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting()));});
-self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE&&key!=='pere-share'&&key!=='pere-prefs').map(key=>caches.delete(key)))).then(()=>self.clients.claim()));});
+// Ainult äpi enda failid. Leht ja config.js: kohe telefoni koopiast, uuendus taustal (22.12, kehva leviga ei jää avamine ootama);
+// ikoonid ja manifest: võrk eelkõige, vahemälu varuks. API, fondid ja Google'i login lähevad otse võrku.
+const CACHE='pere-shell-v3',FILES=['index.html','config.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png'];
+self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES.map(file=>new Request(file,{cache:'reload'})))).then(()=>self.skipWaiting()));});
+self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE&&key!=='pere-share'&&key!=='pere-prefs'&&key!=='pere-outbox').map(key=>caches.delete(key)))).then(()=>self.clients.claim()));});
 // Äpi push (FCM data-only sõnum {title, body, url, tag}): kuva teade; koputus avab äpi.
 self.addEventListener('push',event=>{
  let payload={};try{payload=event.data?event.data.json():{};}catch(_){try{payload={data:{body:event.data.text()}};}catch(__){}}
@@ -16,6 +17,15 @@ self.addEventListener('notificationclick',event=>{
  const hash=new URL(target).hash;
  event.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(list=>{for(const client of list){if(client.url.startsWith(self.registration.scope)&&'focus' in client){if(hash)client.postMessage({type:'pere-open',hash:hash});return client.focus();}}return self.clients.openWindow(target);}));
 });
+// Võta värske koopia ja pane vahemällu ainult siis, kui see on päris meie fail: WiFi sisselogimisleht või poolik vastus ei tohi koopiat rikkuda.
+async function refresh(key){
+ const response=await fetch(key,{cache:'no-cache'});
+ if(!response.ok)return response;
+ const text=await response.clone().text(),ours=key==='config.js'?/javascript/.test(response.headers.get('content-type')||'')&&text.includes('PERE_CONFIG'):text.includes('PERE_BUILD')&&/<\/html>\s*$/.test(text);
+ if(ours)await (await caches.open(CACHE)).put(key,response.clone());
+ else if(key==='config.js')throw new Error('config.js');
+ return response;
+}
 self.addEventListener('fetch',event=>{
  const request=event.request,url=new URL(request.url);
  // „Jaga → Härmipere”: hoia jagatud failid ja tekst ajutiselt vahemälus, leht võtab need sealt (kuni 3 faili).
@@ -35,6 +45,15 @@ self.addEventListener('fetch',event=>{
   return;
  }
  if(request.method!=='GET'||url.origin!==self.location.origin)return;
+ const file=url.pathname.split('/').pop();
+ if(!file||file==='index.html'||(request.mode==='navigate'&&file==='share-target')||file==='config.js'){
+  const key=file==='config.js'?'config.js':'index.html',fresh=refresh(key);
+  // Leht ise küsib uuendust (pwa-update.js): siis võrgust. Muidu kohe koopia; esimesel korral, kui koopiat pole, võrgust.
+  if(key==='index.html'&&request.mode!=='navigate'){event.respondWith(fresh.catch(()=>caches.match(key)).then(response=>response||Response.error()));return;}
+  event.waitUntil(fresh.catch(()=>{}));
+  event.respondWith(caches.open(CACHE).then(cache=>cache.match(key)).then(hit=>hit||fresh).catch(()=>Response.error()));
+  return;
+ }
  // cache:'no-cache' sunnib serverist üle küsima (GitHub Pages lubab muidu 10 min vana koopiat).
  // Skripti (config.js) asemel tulnud HTML (nt WiFi sisselogimisleht) ei lähe vahemällu ega lehele: siis vahemälu koopia.
  // Võrguta: vahemälust; index.html ainult lehe enda avamisel, mitte config.js vms asemel (muidu "Äpi ühendus pole seadistatud", Jüri 27.11).

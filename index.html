@@ -2081,6 +2081,18 @@ textarea::placeholder,input::placeholder{color:color-mix(in srgb,var(--muted) 88
 /* Kuu kokkuvõtte tagasinupp sama mis ↻: must ring kuu värvi noolega (tumedas hele ring). */
 #plakatView .ph-mv .ph-back{background:#14130f;color:var(--mc);border:0}
 :root[data-scheme="dark"] #plakatView .ph-mv .ph-back{background:#f1eeff;color:#0b0b14}
+/* Salvestamine taustal (save-later.js): riba ainult siis, kui kirje ootab levi või jäi salvestamata; tagasivõtu teatest kõrgemal. */
+.undo-toast.save-bar{z-index:59;margin-bottom:64px;flex-wrap:wrap;gap:8px 12px}
+.undo-toast.save-bar[hidden]{display:none}
+.undo-toast.save-bar>span{min-width:0}
+.undo-toast.save-bar.failed{width:calc(100vw - 32px);max-width:420px}
+.undo-toast.save-bar.failed>span{flex:1 1 100%}
+.undo-toast.save-bar button{flex:none}
+@media(max-width:740px){.undo-toast.save-bar{margin-bottom:0;bottom:calc(88px + env(safe-area-inset-bottom))}}
+:root[data-plakat="1"] .undo-toast.save-bar{background:#14130f;color:#fff;border-color:transparent;backdrop-filter:none;font-family:'Sora',sans-serif}
+:root[data-plakat="1"] .undo-toast.save-bar button{background:#fff;color:#14130f;border-color:transparent;font-family:inherit}
+:root[data-plakat="1"][data-scheme="dark"] .undo-toast.save-bar{background:#f1eeff;color:#14130f}
+:root[data-plakat="1"][data-scheme="dark"] .undo-toast.save-bar button{background:#14130f;color:#fff}
 /* Inimesed (genereeritud work/people.json põhjal) */
 .saved-person.person-eia{background:linear-gradient(135deg,#fde047,#f59e0b);color:#422c00;box-shadow:0 3px 10px rgba(245,158,11,0.35)}
 .chip-eia{--chip:#f59e0b;--chip-bg:linear-gradient(135deg,#fde047,#f59e0b)}
@@ -2237,16 +2249,19 @@ body:after{content:'';position:absolute;top:0;left:0;right:0;height:180px;z-inde
  let session=null,gisReady=false,buttonShown=false;
  try{session=localStorage.getItem(KEY);}catch(_){}
  function saveSession(value){session=value;try{value?localStorage.setItem(KEY,value):localStorage.removeItem(KEY);}catch(_){}}
+ // Rippuma jäänud ühendus (kehv levi) katkestatakse, et see ei blokeeriks järjekorda; AI töötlust see ei puuduta.
+ function timeLimit(action){return /^pereSave(One|Bundle)$/.test(action)?90000:/^pere(List|Profile|SetTaskDone|MailMarkDone)/.test(action)?45000:0;}
  async function send(action,arg,retry=true,attempt=1){
   if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(config.api||''))throw new Error('Äpi ühendus pole seadistatud (config.js).');
   let response;
-  const body=JSON.stringify({action,arg,session});
+  const body=JSON.stringify({action,arg,session}),limit=typeof AbortController==='function'?timeLimit(action):0,stop=limit?new AbortController():null,stopTimer=stop?setTimeout(()=>stop.abort(),limit):null;
   // keepalive: väike päring (nt "märgi tehtuks") lõpetatakse ka siis, kui äpp samal hetkel suletakse
-  try{response=await fetch(config.api,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body,keepalive:body.length<60000,credentials:'omit',redirect:'follow'});}
-  catch(_){const error=new Error('Ühendus ebaõnnestus. Kontrolli internetti ja proovi uuesti.');error.network=true;throw error;}
+  try{response=await fetch(config.api,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body,keepalive:body.length<60000,credentials:'omit',redirect:'follow',...(stop?{signal:stop.signal}:{})});}
+  catch(_){if(stopTimer)clearTimeout(stopTimer);const error=new Error('Ühendus ebaõnnestus. Kontrolli internetti ja proovi uuesti.');error.network=true;throw error;}
   // Google vastab mõnikord JSON-i asemel HTML-veaga (ajutine tõrge, nt 404 "unable to open the file"): lugemispäringuid proovitakse
   // kuni 2 korda uuesti (1,5 s ja 4 s pärast); viimane vigane vastus jääb diagnoosiks meelde koos märkega, kas kordus aitas.
-  let data,text='';try{text=await response.text();data=JSON.parse(text);}catch(_){
+  let data,text='';try{text=await response.text();if(stopTimer)clearTimeout(stopTimer);data=JSON.parse(text);}catch(_){
+   if(stopTimer)clearTimeout(stopTimer);
    const record={at:new Date().toISOString(),action,status:response.status,attempt,text:text.slice(0,300)};
    const remember=()=>{try{localStorage.setItem('pere-last-bad-response',JSON.stringify(record));}catch(__){}if(window.pereDiagSync)window.pereDiagSync();};
    remember();
@@ -2271,18 +2286,69 @@ body:after{content:'';position:absolute;top:0;left:0;right:0;height:180px;z-inde
  function saveOutbox(list){try{list.length?localStorage.setItem(OUTBOX,JSON.stringify(list)):localStorage.removeItem(OUTBOX);}catch(_){}}
  function queueOffline(action,arg){
   const key=arg&&(arg.key||arg.id),list=outbox().filter(job=>!(job.action===action&&job.arg&&(job.arg.key||job.arg.id)===key));
-  list.push({id:Date.now()+'-'+Math.random().toString(36).slice(2,8),action,arg});saveOutbox(list.slice(-50));
+  list.push({id:Date.now()+'-'+Math.random().toString(36).slice(2,8),action,arg});
+  // Kuni 50 märget; salvestamata kirjeid (job.save) ei visata kunagi välja.
+  const extra=list.filter(job=>!job.save).slice(0,-50);saveOutbox(list.filter(job=>!extra.includes(job)));
   return action==='pereMailMarkDone'?{id:arg&&arg.id,status:'Käsitsi lisatud',queued:true}:{status:arg&&arg.done?'Tehtud':'Avatud',queued:true};
  }
- let flushing=null;
+ // Uued kirjed (22.12): pereSaveLater paneb kirje enne kinnitust telefoni järjekorda (pildid Cache API-sse, localStorage on neile väike) ja saadab taustal.
+ // Ajutine tõrge (võrk, Google'i HTML-vastus, lukk) → uuesti 5 s, 20 s, siis iga 60 s, võrgu taastumisel ja äppi avades. Serveri keeldumine → job.error, kasutaja otsustab.
+ const FILES='pere-outbox',filesBySource=new WeakMap();
+ const jobKey=(job,index)=>'pending-'+job.id+'-'+index;
+ const publicJob=job=>({id:job.id,title:job.title,tries:job.tries||0,error:job.error||'',items:(job.items||[]).map((item,index)=>({...item,key:jobKey(job,index)}))});
+ function changeJob(id,change){saveOutbox(outbox().map(job=>job.id===id?{...job,...change}:job));}
+ async function dropJob(id){
+  const gone=outbox().find(job=>job.id===id);saveOutbox(outbox().filter(job=>job.id!==id));
+  if(gone&&gone.files&&!outbox().some(job=>job.files===gone.files)){try{await (await caches.open(FILES)).delete(gone.files);}catch(_){}}
+ }
+ function tellSave(job,outcome){try{if(typeof window.pereSaveResult==='function')window.pereSaveResult(publicJob(job),outcome);}catch(error){logError('js','pereSaveResult: '+(error&&error.message),'');}}
+ function savesChanged(){try{if(typeof window.pereSavesChanged==='function')window.pereSavesChanged();}catch(error){logError('js','pereSavesChanged: '+(error&&error.message),'');}}
+ async function jobArg(job){
+  if(!job.files)return job.arg;
+  let images=null;try{const hit=await (await caches.open(FILES)).match(job.files);images=hit?await hit.json():null;}catch(_){}
+  if(!images)throw new Error('Algne pilt pole telefonis enam alles. Sisesta see uuesti.');
+  return {...job.arg,source:{...job.arg.source,images}};
+ }
+ window.pereSaveLater=async(action,arg,meta)=>{
+  if(!/^pereSave(One|Bundle)$/.test(action))throw new Error('Tundmatu toiming.');
+  const source=arg.source||{},images=source.images||[],job={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),save:true,action,title:meta.title,items:meta.items,tries:0,
+   arg:JSON.parse(JSON.stringify({...arg,source:{...source,images:[]}}))};
+  if(images.length){
+   let key=filesBySource.get(source);
+   if(!key||!outbox().some(other=>other.files===key)){key='outbox/'+job.id;await (await caches.open(FILES)).put(key,new Response(JSON.stringify(images),{headers:{'Content-Type':'application/json'}}));filesBySource.set(source,key);}
+   job.files=key;
+  }
+  saveOutbox(outbox().concat(job));
+  // Telefoni mälu täis → viga, leht salvestab siis tavalisel viisil (ootab serverit).
+  if(!outbox().some(other=>other.id===job.id))throw new Error('Telefoni mälu on täis.');
+  setTimeout(()=>{flushOutbox().catch(()=>0);},0);
+  return job.id;
+ };
+ window.perePendingSaves=()=>outbox().filter(job=>job.save).map(publicJob);
+ window.pereRetrySaves=id=>{if(id)changeJob(id,{error:'',tries:0});savesChanged();return flushOutbox();};
+ window.pereDropSave=async id=>{await dropJob(id);savesChanged();};
+ let flushing=null,retryTimer=null,retryStep=0;
+ function retryLater(){if(retryTimer)return;retryTimer=setTimeout(()=>{retryTimer=null;flushOutbox().catch(()=>0);},[5000,20000,60000][Math.min(retryStep++,2)]);}
+ const waitingJobs=tried=>outbox().filter(job=>!job.error&&!tried.has(job.id));
  function flushOutbox(){
   if(flushing)return flushing;
-  if(!session||!outbox().length)return Promise.resolve(0);
+  if(!session||!waitingJobs(new Set()).length)return Promise.resolve(0);
   flushing=(async()=>{
-   let sent=0;
-   for(const job of outbox()){
-    try{await send(job.action,job.arg,false);sent++;}
-    catch(error){if(error.network||error.auth||/Server ei vastanud/.test(error.message||''))break;}
+   // Ka saatmise ajal lisandunud kirjed võetakse samas ringis; üks korraga, sest server lukustab tabeli.
+   let sent=0;const tried=new Set();
+   for(let job;(job=waitingJobs(tried)[0]);){
+    tried.add(job.id);
+    try{
+     const res=await send(job.action,await jobArg(job),false);sent++;retryStep=0;
+     if(job.save){await dropJob(job.id);tellSave(job,{ok:true,res:res||{}});continue;}
+    }catch(error){
+     const message=String(error&&error.message||'');
+     if(error.network||error.auth||/Server ei vastanud/.test(message)||(job.save&&/salvestus on käimas|toiming on käimas|hetke pärast/i.test(message))){
+      if(job.save){changeJob(job.id,{tries:(job.tries||0)+1});tellSave({...job,tries:(job.tries||0)+1},{waiting:true});if(error.auth)enqueue(()=>flushOutbox());else retryLater();}
+      break;
+     }
+     if(job.save){changeJob(job.id,{error:message||'Salvestamine ebaõnnestus.'});tellSave(job,{error:message});continue;}
+    }
     saveOutbox(outbox().filter(other=>other.id!==job.id));
    }
    if(sent&&typeof window.pereOutboxSent==='function')window.pereOutboxSent(sent);
@@ -2291,12 +2357,17 @@ body:after{content:'';position:absolute;top:0;left:0;right:0;height:180px;z-inde
   return flushing;
  }
  async function call(action,arg,retry=true){
+  // Kirje, mis alles salvestub, pole serveris veel olemas: muuta, tehtuks märkida või kustutada saab kohe pärast kinnitust.
+  if(arg&&typeof arg==='object'&&String(arg.key||'').startsWith('pending-'))throw new Error('Kirje alles salvestub. Proovi hetke pärast uuesti.');
+  // Kiri märgitakse tehtuks alles pärast sellest salvestatud kirjeid.
+  if(action==='pereMailMarkDone')await flushOutbox().catch(()=>0);
   if(QUEUEABLE[action]&&typeof navigator!=='undefined'&&navigator.onLine===false)return queueOffline(action,arg);
   if(/^pere(List|Profile)/.test(action))await flushOutbox().catch(()=>0);
   try{return await send(action,arg,retry);}
   catch(error){if(QUEUEABLE[action]&&!error.auth&&(error.network||QUEUE_ON_ANY[action]))return queueOffline(action,arg);throw error;}
  }
  if(typeof window.addEventListener==='function')window.addEventListener('online',()=>{flushOutbox().catch(()=>0);});
+ if(typeof document.addEventListener==='function')document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')flushOutbox().catch(()=>0);});
  window.perePendingCount=()=>outbox().length;
  // Veapäevik: JS-vead ja kordusest hoolimata ebaõnnestunud serveripäringud lähevad tabelisse "Vead" (kuni 5 seansis, sama viga kord).
  // Sõnumis ei ole kunagi sisuandmeid ega sessiooni võtit; ebaõnnestunud logimine ei tee midagi.
@@ -2352,11 +2423,12 @@ body:after{content:'';position:absolute;top:0;left:0;right:0;height:180px;z-inde
  window.pereHasSession=()=>!!session;
  // Väljalogimine (audit 17.12): enne sessiooni kustutamist push-tunnus serverist maha (muidu saaks kadunud/edasi antud telefon pere teateid edasi),
  // siis pere andmed seadmest (ootel märked, pere nimed, asukoht, kirjade märk). Eelistused (teema, Plakat, libistamine, ilm) jäävad.
- window.pereLogout=async()=>{const current=session;
+ window.pereLogout=async()=>{const current=session,unsaved=outbox().filter(job=>job.save).length;
+  if(unsaved&&!window.confirm((unsaved===1?'1 kirje on':unsaved+' kirjet on')+' veel salvestamata ja läheb väljalogimisel kaotsi. Kas logid ikka välja?'))return;
   if(current&&typeof window.perePushOff==='function'){try{await Promise.race([window.perePushOff(),new Promise(done=>setTimeout(done,4000))]);}catch(_){}}
   saveSession(null);
   try{['pere-overview','pere-start-view','pere-outbox','pere-family','pere-mail-count','pere-mail-bg','pere-travel','pere-leave-where','pere-push-token','pere-push-sync','pere-last-bad-response'].forEach(key=>localStorage.removeItem(key));}catch(_){}
-  try{if(window.caches)await caches.delete('pere-share');}catch(_){}
+  try{if(window.caches){await caches.delete('pere-share');await caches.delete('pere-outbox');}}catch(_){}
   if(current)fetch(config.api,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'logout',session:current}),credentials:'omit',keepalive:true}).catch(()=>{});
   if(window.google.accounts)google.accounts.id.disableAutoSelect();location.reload();};
 })();
@@ -4040,14 +4112,15 @@ function overviewStatus(message,error=false){$('overviewStatus').textContent=mes
 function loadOverview(){
  if(overviewLoading)return;
  if(!window.google?.script?.run){overviewStatus('Salvestatud info avaneb Apps Scripti veebirakenduses.',true);return;}
- overviewLoading=true;$('refreshOverview').disabled=true;
- if(!savedOverview){const cached=readCache('pere-overview');if(cached){cached.today=tallinnToday();savedOverview=cached;syncPersonOptions(cached.items);renderOverview();if(window.pereSplashReady)window.pereSplashReady();}}
+ overviewLoading=true;$('refreshOverview').disabled=true;const started=Date.now();
+ if(!savedOverview){const cached=readCache('pere-overview');if(cached){cached.today=tallinnToday();savedOverview=saveLaterMerge(cached);syncPersonOptions(cached.items);renderOverview();if(window.pereSplashReady)window.pereSplashReady();}}
  overviewStatus(savedOverview?'':'Laadin pereinfot…');
  google.script.run.withSuccessHandler(data=>{
-  overviewLoading=false;$('refreshOverview').disabled=false;savedOverview=data;writeCache('pere-overview',data);mailAfterOverview(data);
+  overviewLoading=false;$('refreshOverview').disabled=false;savedOverview=saveLaterLoaded(data,started);writeCache('pere-overview',data);mailAfterOverview(data);
   syncPersonOptions(data.items);
   if(window.pereSplashReady)window.pereSplashReady();renderOverview();overviewStatus(overviewNotice||(data.limited?'Kuvatud on viimased 1000 salvestatud kirjet.':''));overviewNotice='';
- }).withFailureHandler(error=>{if(window.pereSplashReady)window.pereSplashReady();overviewLoading=false;$('refreshOverview').disabled=false;overviewStatus((error.message||'Pereinfo laadimine ebaõnnestus.')+(savedOverview?' Kuvatud on viimati laaditud andmed.':''),!savedOverview);mailAfterOverview(null);}).pereListSaved();
+  saveLaterBar();if(overviewAgain){overviewAgain=false;loadOverview();}
+ }).withFailureHandler(error=>{overviewAgain=false;saveLaterBar();if(window.pereSplashReady)window.pereSplashReady();overviewLoading=false;$('refreshOverview').disabled=false;overviewStatus((error.message||'Pereinfo laadimine ebaõnnestus.')+(savedOverview?' Kuvatud on viimati laaditud andmed.':''),!savedOverview);mailAfterOverview(null);}).pereListSaved();
 }
 function savedPersonTag(parent,person){
  const name=canonicalPerson(String(person||'').trim());
@@ -5460,7 +5533,96 @@ if(typeof setInterval==='function')setInterval(()=>{if(document.visibilityState=
 // Ilma ühenduseta tehtud märge (PWA hoiab seda ootel): teade + vahemälu uuendus, et äpp näitaks õiget olekut ka uuesti avades; kui märked on ära saadetud, laetakse ülevaade värskelt.
 function offlineNote(){return 'Ühendus puudub. Märge saadetakse, kui ühendus taastub.';}
 function cacheOverview(){if(savedOverview&&typeof writeCache==='function')writeCache('pere-overview',savedOverview);}
-if(typeof window!=='undefined')window.pereOutboxSent=()=>{if(typeof loadOverview==='function')loadOverview();};
+// Salvestamine taustal (22.12): uus kirje on ülevaates kohe, serverisse läheb see taustal (järjekord on PWA kestas, build-pwa.cjs: pereSaveLater).
+// Kirje on enne „Lisatud ✓” teadet telefonis kirjas, nii et äpi sulgemine või levi kadumine seda ei kaota. Kordussaatmine on ohutu:
+// server tunneb sama allikakirje võtme järgi ära (PereSave.gs → duplicate). Eelvaates (ilma kestata) käib salvestus nagu varem.
+// Ootel kirje võti algab „pending-”; kui server on kinnitanud, tuleb järgmise laadimisega päris kirje.
+let saveLaterSent=[],overviewAgain=false;
+const saveLaterCards=new Map();
+// Samad kontrollid, mis serveris (pereSaveInput_): kasutaja viga peab välja tulema kohe, mitte pärast taustal.
+function saveLaterCheck(item){
+ const v=name=>String(item[name]||'').trim(),day=/^\d{4}-\d{2}-\d{2}$/,clock=/^([01]\d|2[0-3]):[0-5]\d$/;
+ if(!v('title'))return 'Lisa kirjele nimetus.';
+ if(v('person').length<2)return 'Vali, kelle kohta kirje käib, või sisesta muu nimi.';
+ for(const name of ['date','end_date','deadline'])if(v(name)&&(!day.test(v(name))||addDays(v(name),0)!==v(name)))return 'Kontrolli kuupäeva.';
+ for(const name of ['time','end_time'])if(v(name)&&!clock.test(v(name)))return 'Kontrolli kellaaega.';
+ for(const name of ['title','person','location','notes'])if(v(name).length>2000)return 'Tekst on liiga pikk (kuni 2000 märki).';
+ if(item.kind==='event'){
+  if(!v('date'))return 'Sündmuse kuupäev puudub.';
+  if(v('recurrence'))return 'Korduva sündmuse salvestamine lisandub järgmises versioonis.';
+  if(!v('time')&&item.allDay!==true)return 'Lisa algusaeg või märgi sündmus kogupäevaseks.';
+  if(v('time')&&!v('end_time'))return 'Lisa sündmuse lõpuaeg; süsteem ei arva seda ise.';
+  if(!v('time')&&v('end_time'))return 'Lisa sündmuse algusaeg.';
+  if(!v('time')&&v('end_date')&&v('end_date')<v('date'))return 'Lõppkuupäev peab olema algusest hilisem.';
+  if(v('time')&&(v('end_date')||v('date'))+'T'+v('end_time')<=v('date')+'T'+v('time'))return 'Sündmuse lõpp peab algusest hilisem olema.';
+ }
+ if(item.kind==='invoice'&&v('amount')&&!/^\d+(\.\d{1,2})?$/.test(v('amount').replace(',','.')))return 'Sisesta arve summa numbrina.';
+ return '';
+}
+// Eelvaate kirje → ülevaate kirje (samad väljad, mis pereListSaved annab).
+function saveLaterItem(item,event){
+ const v=name=>String(item[name]||'').trim();
+ const row={kind:item.kind,status:item.kind==='task'||item.kind==='invoice'?'Avatud':'Salvestatud',title:v('title'),person:v('person'),date:v('date'),time:v('time'),
+  endDate:v('end_date'),endTime:v('end_time'),location:v('location'),deadline:v('deadline'),amount:v('amount'),currency:v('currency'),notes:v('notes'),imageUrls:[]};
+ const linked=event||(item.linkEventKey&&savedOverview&&savedOverview.items.find(entry=>entry.key===item.linkEventKey));
+ if(linked)row.relatedEvent={title:linked.title,date:linked.date,time:linked.time};
+ return row;
+}
+function saveLaterSame(a,b){
+ const norm=value=>String(value||'').trim().toLowerCase();
+ return a.kind===b.kind&&norm(a.title)===norm(b.title)&&norm(a.person)===norm(b.person)&&(a.kind==='event'?a.date===b.date&&norm(a.time)===norm(b.time):norm(a.deadline)===norm(b.deadline));
+}
+// Serveri andmed + kirjed, mis on veel teel. Kirje, mis serveri vastuses juba on, ei tule topelt.
+function saveLaterMerge(data){
+ if(!data||!Array.isArray(data.items)||typeof window==='undefined'||typeof window.perePendingSaves!=='function')return data;
+ const real=data.items.filter(item=>!String(item.key).startsWith('pending-')),rows=saveLaterSent.flatMap(entry=>entry.items);
+ window.perePendingSaves().forEach(job=>rows.push(...job.items));
+ const seen=new Set();
+ data.items=real.concat(rows.filter(row=>{if(seen.has(row.key)||real.some(item=>saveLaterSame(item,row)))return false;seen.add(row.key);return true;}));
+ return data;
+}
+// Ülevaate laadimine algas ajal `started`: enne seda kinnitatud kirjed on vastuses olemas, hilisemad jäävad veel ise näitamiseks.
+function saveLaterLoaded(data,started){saveLaterSent=saveLaterSent.filter(entry=>entry.at>=started);return saveLaterMerge(data);}
+function saveLaterPaint(){
+ if(!savedOverview)return;
+ saveLaterMerge(savedOverview);cacheOverview();
+ if(!overviewEditing&&!completing.size)renderOverview();
+}
+function saveLaterCount(n){return n===1?'1 kirje':n+' kirjet';}
+// Riba ilmub ainult siis, kui on vaja teada: kirje ootab levi või server keeldus.
+function saveLaterBar(){
+ if(typeof window==='undefined'||typeof window.perePendingSaves!=='function'||!document.body)return;
+ const jobs=window.perePendingSaves(),failed=jobs.find(job=>job.error),waiting=jobs.filter(job=>!job.error&&job.tries>0);
+ let bar=document.getElementById('saveBar');
+ if(!failed&&!waiting.length){if(bar)bar.hidden=true;return;}
+ if(!bar){bar=document.createElement('div');bar.id='saveBar';bar.className='undo-toast save-bar';bar.setAttribute('role','status');document.body.append(bar);}
+ const text=document.createElement('span'),button=(label,run)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=run;return b;};
+ if(failed){
+  text.textContent='„'+failed.title+'” jäi salvestamata: '+failed.error;
+  bar.replaceChildren(text,button('Proovi uuesti',()=>window.pereRetrySaves(failed.id)),button('Eemalda',()=>{if(confirm('Eemaldan salvestamata kirje „'+failed.title+'”?'))window.pereDropSave(failed.id);}));
+ }else{
+  text.textContent=saveLaterCount(waiting.length)+(waiting.length===1?' ootab':' ootavad')+' salvestamist';
+  bar.replaceChildren(text,button('Proovi kohe',()=>window.pereRetrySaves()));
+ }
+ bar.classList.toggle('failed',!!failed);bar.hidden=false;
+}
+if(typeof window!=='undefined'){
+ // Kest teatab iga kirje käekäigust: {ok,res} = kinnitatud, {waiting} = proovib ise uuesti, {error} = server keeldus.
+ window.pereSaveResult=(job,outcome)=>{
+  const card=saveLaterCards.get(job.id);
+  if(outcome.ok){
+   if(outcome.res&&outcome.res.status!=='duplicate')saveLaterSent.push({at:Date.now(),items:job.items});
+   else if(outcome.res&&outcome.res.message&&job.tries===0)overviewNotice='„'+job.title+'”: '+outcome.res.message;
+   // Server hoiatab sarnase sündmuse eest kalendris: see peab jõudma kasutajani ka siis, kui ta on eelvaatest juba lahkunud.
+   if(outcome.res&&/Märkus:/.test(outcome.res.message||''))overviewNotice='„'+job.title+'”: '+outcome.res.message.replace(/^.*?Märkus:\s*/,'');
+   saveLaterCards.delete(job.id);
+  }
+  if(card)card(outcome);
+  saveLaterBar();
+ };
+ window.pereSavesChanged=()=>{saveLaterPaint();saveLaterBar();};
+ window.pereOutboxSent=()=>{if(overviewLoading)overviewAgain=true;else loadOverview();};
+}
 function status(text, error=false){updateRefine();$('status').textContent=text;$('status').classList.toggle('error',error);if(error&&typeof pereHaptic==='function')pereHaptic('err');}
 function resetResult(){result=null;sourceSnapshot=null;$('results').hidden=true;$('cards').replaceChildren();}
 function setBusy(value){busy=value;['analyze','pick','camera','cameraFile','text','person','personOther','sourceDate','files'].forEach(id=>$(id).disabled=value);$('analyze').innerHTML=value?'<span class="busy-sparks"><i></i><i></i><i></i></span>Töötlen…':'Sisesta info'+"<svg class=\"enter-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4\"/><path d=\"m10 17 5-5-5-5\"/><path d=\"M15 12H3\"/></svg>";renderImages();}
@@ -5906,7 +6068,7 @@ function linkEventPicker(item){
  const select=document.createElement('select');select.id=linkId;wrap.append(title,select);
  const events=[];const label=ev=>ev.title+' · '+shortDay(ev.date)+(ev.time?' '+ev.time:'');
  const none=text=>{select.replaceChildren();const o=document.createElement('option');o.value='';o.textContent=text;select.append(o);};none('Pole seotud');
- const fill=data=>{const today=data.today||tallinnToday();events.length=0;data.items.filter(it=>it.kind==='event'&&it.date&&it.date>=today).sort((a,b)=>(a.date+' '+a.time).localeCompare(b.date+' '+b.time)).forEach(ev=>events.push(ev));
+ const fill=data=>{const today=data.today||tallinnToday();events.length=0;data.items.filter(it=>it.kind==='event'&&it.date&&it.date>=today&&!String(it.key).startsWith('pending-')).sort((a,b)=>(a.date+' '+a.time).localeCompare(b.date+' '+b.time)).forEach(ev=>events.push(ev));
   none('Pole seotud');events.forEach(ev=>{const option=document.createElement('option');option.value=ev.key;option.textContent=label(ev);select.append(option);});select.value=item.linkEventKey;};
  select.onchange=()=>{item.linkEventKey=select.value;};
  if(savedOverview)fill(savedOverview);
@@ -6052,10 +6214,26 @@ function renderResult(){
    if(!sourceSnapshot?.text.trim()&&!sourceSnapshot?.images.length){state.textContent='Salvestamiseks lisa algne tekst, pilt või PDF.';state.classList.add('error');return;}
    if(!updating){const task=paired?result.items[pairedTaskIndex]:null,empty=entry=>!String(entry&&entry.person||'').trim();if(empty(item)||(task&&empty(task))){state.textContent=empty(item)?'Vali, kelle kohta.':'Vali, kelle kohta ülesanne käib.';state.classList.add('error');return;}}
    save.disabled=true;state.textContent=updating?'Uuendan…':'Salvestan…';state.classList.remove('error');
-   const runner=google.script.run.withSuccessHandler(res=>{const done=document.createElement('div');done.className='saved-confirm';savedText(done,'div',labels[item.kind],'kind');savedText(done,'h3',item.title||'(nimetu)');const line=document.createElement('p');line.className='saved-confirm-line';savedText(line,'strong',updating?'Uuendatud ✓':res.status==='duplicate'?'Juba olemas ✓':'Salvestatud ✓');line.append(document.createTextNode(' · '));const view=document.createElement('button');view.type='button';view.className='link-button';view.textContent='Ava ülevaates';view.onclick=()=>openSavedInOverview(item);line.append(view);done.append(line);if(res.message)savedText(done,'p',res.message,'hint');savedImages(done,res.imageUrls);if(updating&&res.item){Object.assign(existing,res.item);writeCache('pere-overview',savedOverview);renderOverview();loadOverview();}flyToPere(card);card.className='item item-saved';card.replaceChildren(done);clearInputIfDone();})
+   // Kaart → kinnitus; tagastab oleku teksti sõlme, et taustal salvestus saaks seda hiljem muuta.
+   const finish=(res,label)=>{const done=document.createElement('div');done.className='saved-confirm';savedText(done,'div',labels[item.kind],'kind');savedText(done,'h3',item.title||'(nimetu)');const line=document.createElement('p');line.className='saved-confirm-line';const mark=savedText(line,'strong',label);line.append(document.createTextNode(' · '));const view=document.createElement('button');view.type='button';view.className='link-button';view.textContent='Ava ülevaates';view.onclick=()=>openSavedInOverview(item);line.append(view);done.append(line);if(res.message)savedText(done,'p',res.message,'hint');savedImages(done,res.imageUrls);if(updating&&res.item){Object.assign(existing,res.item);writeCache('pere-overview',savedOverview);renderOverview();loadOverview();}flyToPere(card);card.className='item item-saved';card.replaceChildren(done);clearInputIfDone();return {mark,done};};
+   const okLabel=res=>updating?'Uuendatud ✓':res.status==='duplicate'?'Juba olemas ✓':'Salvestatud ✓';
+   const now=()=>{const runner=google.script.run.withSuccessHandler(res=>finish(res,okLabel(res)))
     .withFailureHandler(e=>{state.textContent=e.message||'Salvestamine ebaõnnestus.';state.classList.add('error');save.disabled=false;if(typeof pereHaptic==='function')pereHaptic('err');});
-   if(updating){const now=matchChanges(item,existing);if(!now.count){state.textContent='Muutusi pole: kõik väljad on juba samad.';state.classList.add('error');save.disabled=false;return;}runner.pereUpdateSaved({key:existing.key,changes:now.payload});}else if(paired)runner.pereSaveBundle({event:item,eventIndex:index,task:result.items[pairedTaskIndex],taskIndex:pairedTaskIndex,source:sourceSnapshot});
+   if(updating){const changed=matchChanges(item,existing);if(!changed.count){state.textContent='Muutusi pole: kõik väljad on juba samad.';state.classList.add('error');save.disabled=false;return;}runner.pereUpdateSaved({key:existing.key,changes:changed.payload});}else if(paired)runner.pereSaveBundle({event:item,eventIndex:index,task:result.items[pairedTaskIndex],taskIndex:pairedTaskIndex,source:sourceSnapshot});
    else runner.pereSaveOne({item,index,source:sourceSnapshot,linkEventKey:item.linkEventKey||''});
+   };
+   if(updating||typeof window.pereSaveLater!=='function'){now();return;}
+   // PWA: kirje telefoni järjekorda ja kohe ülevaatesse, serverisse taustal (save-later.js).
+   const task=paired?result.items[pairedTaskIndex]:null,problem=saveLaterCheck(item)||(task?saveLaterCheck(task):'');
+   if(problem){state.textContent=problem;state.classList.add('error');save.disabled=false;if(typeof pereHaptic==='function')pereHaptic('err');return;}
+   const arg=paired?{event:item,eventIndex:index,task,taskIndex:pairedTaskIndex,source:sourceSnapshot}:{item,index,source:sourceSnapshot,linkEventKey:item.linkEventKey||''};
+   window.pereSaveLater(paired?'pereSaveBundle':'pereSaveOne',arg,{title:item.title||'(nimetu)',items:[saveLaterItem(item)].concat(task?[saveLaterItem(task,item)]:[])}).then(id=>{
+    const view=finish({imageUrls:[]},'Lisatud ✓');
+    saveLaterCards.set(id,outcome=>{
+     if(outcome.ok){view.mark.textContent=okLabel(outcome.res||{});if(outcome.res){if(outcome.res.message)savedText(view.done,'p',outcome.res.message,'hint');savedImages(view.done,outcome.res.imageUrls);}}
+     else if(outcome.waiting)view.mark.textContent='Lisatud ✓ · ootab ühendust';else if(outcome.error)view.mark.textContent='Jäi salvestamata';});
+    saveLaterPaint();
+   },now);
   };
   save.onclick=()=>{
    if(!updating&&item.kind==='event'&&item.time&&!item.end_time&&!item.allDay&&!item.end_date){
@@ -6231,5 +6409,21 @@ if(typeof initTileToggle==='function')initTileToggle();
 if(typeof initSwipeToggle==='function')initSwipeToggle();
 if(typeof initPlakatToggle==='function')initPlakatToggle();
 pereApplyStart();</script>
+<script>window.PERE_BUILD="95f491f0cd95";
+(function(){
+ const LONG=10*60000;let hiddenAt=0,touched=0;
+ ['pointerdown','keydown'].forEach(type=>document.addEventListener(type,()=>{touched=Date.now();},{capture:true,passive:true}));
+ // Vaikne hetk: ülevaade on ees, sisestus tühi, midagi ei muudeta, salvestata ega oota tagasivõttu.
+ const idle=()=>{try{return !$('overviewView').hidden&&!busy&&!loadingImages&&!$('text').value.trim()&&!images.length&&!overviewEditing&&!pendingUndo&&!completing.size&&$('loginOverlay').hidden;}catch(_){return false;}};
+ document.addEventListener('visibilitychange',async()=>{
+  if(document.visibilityState==='hidden'){hiddenAt=Date.now();return;}
+  const back=Date.now();if(!hiddenAt||back-hiddenAt<LONG||!navigator.serviceWorker||!navigator.serviceWorker.controller)return;
+  try{
+   const text=await (await fetch('index.html',{cache:'no-cache'})).text(),found=/PERE_BUILD="([0-9a-f]{12})"/.exec(text);
+   if(found&&found[1]!==window.PERE_BUILD&&Date.now()-back<5000&&touched<back&&idle())location.reload();
+  }catch(_){}
+ });
+})();
+</script>
 </body>
 </html>
