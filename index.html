@@ -1213,7 +1213,9 @@ textarea::placeholder,input::placeholder{color:color-mix(in srgb,var(--muted) 88
 #plakatView .pk-pp.pk-otto,#plakatView .pk-av.pk-otto{background:#8cc7ff}
 #plakatView .pk-pp.pk-elle,#plakatView .pk-av.pk-elle{background:#ffb0d6}
 #plakatView .pk-pp.pk-pere,#plakatView .pk-av.pk-pere{background:#cdb8ff}
-#plakatView .pk-chk{width:26px;height:26px;border-radius:50%;border:2.2px solid currentColor;background:transparent;color:inherit;display:grid;place-items:center;padding:0;min-height:0;box-shadow:none;margin-top:-1px}
+/* Ülesande ring kõikjal 22 px / joon umbes 2 px, nagu ürituse ikoonidel (Jüri 23.12); puuteala on suurem kui ring (:before). */
+#plakatView .pk-chk{position:relative;justify-self:center;width:22px;height:22px;border-radius:50%;border:2px solid currentColor;background:transparent;color:inherit;display:grid;place-items:center;padding:0;min-height:0;box-shadow:none;margin-top:1px}
+#plakatView .pk-chk:before{content:'';position:absolute;inset:-9px}
 #plakatView .pk-chk svg{opacity:0;transition:opacity .2s}
 #plakatView .pk-li.done h3{text-decoration:line-through;opacity:.5}
 #plakatView .pk-li.done .pk-chk{background:var(--on);color:var(--c)}
@@ -1607,9 +1609,9 @@ textarea::placeholder,input::placeholder{color:color-mix(in srgb,var(--muted) 88
 #plakatView .ph-tx{overflow:hidden;text-overflow:ellipsis}
 /* Fookusploki ülesande ring (plakat-home.js phRowNode): väike ring paremas servas, puutealal 34 px; linnuke lehe värvi. */
 #plakatView .ph-r1:has(.ph-er-ring){overflow:visible}
-#plakatView .ph-er-ring{width:22px;height:22px;margin:-9px -6px -9px auto;padding:6px;box-sizing:content-box;align-self:center;color:inherit}
-#plakatView .ph-er-ring svg{width:22px;height:22px}
-#plakatView .ph-er-ring path{stroke:var(--c)}
+#plakatView .ph-ring.ph-er-ring{width:22px;height:22px;margin:-9px -6px -9px auto;padding:6px;box-sizing:content-box;align-self:center;color:inherit}
+#plakatView .ph-ring.ph-er-ring svg{width:22px;height:22px}
+#plakatView .ph-ring.ph-er-ring path{stroke:var(--c)}
 #plakatView .ph-er.done .ph-ring circle{fill:currentColor}#plakatView .ph-er.done .ph-ring path{stroke-dashoffset:0}
 #plakatView .ph-er.done .ph-tx{text-decoration:line-through;opacity:.6}
 #plakatView .ph-pp{margin-left:6px}
@@ -1667,7 +1669,7 @@ textarea::placeholder,input::placeholder{color:color-mix(in srgb,var(--muted) 88
 #plakatView .ph-ov.instant{transition:none}
 #plakatView .ph-ovt{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;min-height:32px}
 #plakatView .ph-ovt button{font:700 12px/1 'Sora',sans-serif;border:0;background:color-mix(in srgb,currentColor 14%,transparent);border-radius:99px;padding:9px 13px;cursor:pointer;color:inherit;min-height:0;box-shadow:none}
-#plakatView .ph-ovh{display:flex;align-items:flex-end;justify-content:space-between;margin:2px 0 10px}
+#plakatView .ph-ovh{display:flex;align-items:baseline;gap:10px;margin:2px 0 10px}
 #plakatView .ph-ovh b{font:800 56px/.85 'Sora',sans-serif;letter-spacing:-.06em}
 #plakatView .ph-ovh small{font:700 12px/1 'Space Mono',monospace;letter-spacing:2px;opacity:.7;text-transform:uppercase}
 #plakatView .ph-sec{font:700 10.5px/1 'Space Mono',monospace;letter-spacing:.7px;text-transform:uppercase;opacity:.7;margin:12px 0 2px}
@@ -1676,8 +1678,9 @@ textarea::placeholder,input::placeholder{color:color-mix(in srgb,var(--muted) 88
 #plakatView .ph-tk small{display:block;font:700 9.5px/1.2 'Space Mono',monospace;letter-spacing:.4px;text-transform:uppercase;opacity:.7;margin-top:4px}
 #plakatView .ph-tk.late small{opacity:1;text-decoration:underline;text-underline-offset:2px}
 #plakatView .ph-ring{width:30px;height:30px;flex:none;border:0;background:none;padding:0;color:inherit;min-height:0;box-shadow:none;display:grid;place-items:center}
-#plakatView .ph-ring svg{width:26px;height:26px;display:block}
-#plakatView .ph-ring circle{fill:rgba(0,0,0,0);stroke:currentColor;stroke-width:2.4;transition:fill .25s}
+#plakatView .ph-ring svg{width:22px;height:22px;display:block}
+#plakatView .ph-tk .ph-ring{margin-left:-4px}
+#plakatView .ph-ring circle{fill:rgba(0,0,0,0);stroke:currentColor;stroke-width:2.25;transition:fill .25s}
 #plakatView .ph-ring path{fill:none;stroke:var(--ph-tb);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:22;stroke-dashoffset:22;transition:stroke-dashoffset .35s .1s}
 #plakatView .ph-tk.done{opacity:.55}#plakatView .ph-tk.done .ph-ttl{text-decoration:line-through}
 #plakatView .ph-tk.done .ph-ring circle{fill:currentColor}#plakatView .ph-tk.done .ph-ring path{stroke-dashoffset:0}
@@ -1827,7 +1830,7 @@ textarea::placeholder,input::placeholder{color:color-mix(in srgb,var(--muted) 88
 #plakatView .pk-month .pk-msheet{border-top:0;margin-top:0;padding-top:14px}
 /* Ülevaade: esiletõstetud rida (käib praegu / kohe järgmine / homme esimene) on suurema pealkirjaga. */
 #plakatView .ph-er.hi .ph-r1{font-size:16px;font-weight:700}
-#plakatView .ph-er.hi time{font-size:12px;width:54px}
+#plakatView .ph-er.hi time{font-size:12px}#plakatView .ph-er.hi time.tg{font-size:10px}
 #plakatView .ph-er.hi .ph-r2{font-size:9.5px}
 /* Ülesannete leht on fixed, et suletuna (translate 102%) ei laiendaks ülevaate kerimisala: allakerimisel ei ilmu enam pooleldi lahti leht. */
 #plakatView .ph-ov{position:fixed}
@@ -3008,7 +3011,8 @@ function plakatRow(item,kind,day,today,mini){
  if(kind!=='event'&&typeof giftCard==='function'&&giftCard(item))title.prepend(giftIconNode('pk-gift'));
  body.append(title);
  const meta=document.createElement('p');
- const slug=personSlug(canonicalPerson(item.person||'')),tag=document.createElement('span');tag.className='pk-pp pk-'+slug;tag.textContent=shortPerson(item.person||'')||'—';meta.append(tag);
+ const who=shortPerson(item.person||'');
+ if(who){const tag=document.createElement('span');tag.className='pk-pp pk-'+personSlug(canonicalPerson(item.person));tag.textContent=who;meta.append(tag);}
  const bits=[];
  if(kind==='late')bits.push('tähtaeg '+plakatShort(item.deadline));
  const kaasa=mini?'':(item.notes||'').split('\n').find(line=>/^Kaasa:/i.test(line.trim()));
@@ -3020,7 +3024,7 @@ function plakatRow(item,kind,day,today,mini){
  if(bits.length)meta.append(document.createTextNode(bits.join(' · ')));
  if(kind==='event'&&plakatConf.has(item.key)){const list=plakatConf.get(item.key),warn=document.createElement('span');warn.className='pk-warn';warn.textContent='⚠ Kattub: '+list[0]+(list.length>1?' +'+(list.length-1):'');meta.append(warn);}
  if(!mini&&kind==='event'&&typeof isOutdoorEvent==='function'&&typeof weatherChip==='function'&&savedOverview&&item.date>=savedOverview.today&&item.date<=addDays(savedOverview.today,6)&&isOutdoorEvent(item)){try{meta.append(weatherChip(item));}catch(_){}}
- body.append(meta);
+ if(meta.childNodes.length)body.append(meta);
  // Seotud ürituse link (nagu klassikalises vaates): viib ürituse päeva plakatile.
  if(!mini&&kind!=='event'&&item.relatedEvent){const rel=plakatRelatedLink(item,'pk-rel');if(rel)body.append(rel);}
  // Märkused: sama lahtiklõpsatav "Märkused" nagu klassikalises vaates (lingid ja pildid sees); rea puudutus avab muutmise, märkuste puudutus ainult laiendab.
@@ -3541,7 +3545,8 @@ function phEl(tag,cls,text){const node=document.createElement(tag);if(cls)node.c
 function phDay(day){const [name,color,ink]=PLAKAT_DAYS[plakatDow(day)];return {lower:name,name:name.charAt(0).toUpperCase()+name.slice(1),letter:name.charAt(0).toUpperCase(),color:color,on:ink,dark:ink!=='#fff'};}
 function phDaysBetween(a,b){return Math.round((Date.parse(b+'T12:00:00Z')-Date.parse(a+'T12:00:00Z'))/86400000);}
 function phSlug(item){return personSlug(canonicalPerson(item.person||''));}
-function phPill(item){const tag=phEl('span','pk-pp pk-'+phSlug(item),shortPerson(item.person||'')||'—');tag.classList.add('ph-pp');return tag;}
+// Inimeseta kirjel silti pole (enne tühi valge „—”).
+function phPill(item){const name=shortPerson(item.person||'');return name?phEl('span','pk-pp pk-'+phSlug(item)+' ph-pp',name):'';}
 function phTitle(item){return plakatTitle(item);}
 // Ülesannete plokk: 3 rida (või 2, kui kolmas jääks alumise vihje "N tähtajata ›" peale) + rida "+N veel", kui tähtajaga ülesandeid on rohkem.
 // Kui ka "+N veel" rida ei mahu, liidetakse see vihje ritta ("+N veel · 2 tähtajata"). Mõõdetakse pärast paigutust ja akna suuruse muutusel.
@@ -3633,7 +3638,7 @@ function phRowNode(entry,day,today,now){
   if(completing.has(item.key))row.classList.add('done');
   if(typeof plakatJustDone==='function')plakatJustDone(row,item.key);
   const ring=phEl('button','ph-ring ph-er-ring');ring.type='button';ring.setAttribute('aria-label','Märgi tehtuks: '+item.title);
-  ring.innerHTML='<svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11"/><path d="M7.5 13.5l4 4 7.5-8.5"/></svg>';
+  ring.innerHTML='<svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11.8"/><path d="M7.5 13.5l4 4 7.5-8.5"/></svg>';
   ring.onclick=event=>{event.stopPropagation();if(typeof plakatTick==='function')plakatTick(item);plakatClick(item.key,'.complete-button');};
   r1.append(ring);
  }
@@ -3685,7 +3690,7 @@ function phFill(layer,day,mode,today,items,now){
  const date=phEl('div','ph-sdate');date.append(phEl('span','ph-sn',String(+day.slice(8,10))));
  const sm=phEl('span','ph-sm');sm.append(phEl('span','ph-sw',info.name));
  const month=new Intl.DateTimeFormat('et-EE',{month:'short',year:'numeric'}).format(new Date(day+'T12:00:00')).replace('.','');
- sm.append(phEl('span','ph-sx',month+(day===today?' · täna':day===addDays(today,1)?' · homme':'')));date.append(sm);body.append(date);
+ sm.append(phEl('span','ph-sx',month+(mode==='eve'&&day===addDays(today,1)?' · homme':'')));date.append(sm);body.append(date);
  const wx=phEl('div','ph-wx');wx.hidden=true;body.append(wx);
  phWxFill(wx,day,day===today?Number(now.slice(11,13)):0);
  const list=phRows(day,today,items,now,mode==='sel'?(day===today?'day':''):mode),max=4;
@@ -3784,7 +3789,7 @@ function phTasksPage(items,today,close){
    const row=phEl('div','ph-tk'+(item.deadline&&item.deadline<today?' late':'')+(completing.has(item.key)?' done':''));row.dataset.key=item.key;
    if(typeof plakatJustDone==='function')plakatJustDone(row,item.key);
    const ring=phEl('button','ph-ring');ring.type='button';ring.setAttribute('aria-label','Märgi tehtuks: '+item.title);
-   ring.innerHTML='<svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11"/><path d="M7.5 13.5l4 4 7.5-8.5"/></svg>';
+   ring.innerHTML='<svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11.8"/><path d="M7.5 13.5l4 4 7.5-8.5"/></svg>';
    ring.onclick=event=>{event.stopPropagation();if(typeof plakatTick==='function')plakatTick(item);plakatClick(item.key,'.complete-button');};
    const text=phEl('div','ph-tt'),title2=phEl('span','ph-ttl',phTitle(item));title2.append(phPill(item));text.append(title2);
    const tomorrow=addDays(today,1);
@@ -6634,7 +6639,7 @@ if(typeof initTileToggle==='function')initTileToggle();
 if(typeof initSwipeToggle==='function')initSwipeToggle();
 if(typeof initPlakatToggle==='function')initPlakatToggle();
 pereApplyStart();</script>
-<script>window.PERE_BUILD="10aa4f072932";
+<script>window.PERE_BUILD="a7f0c81f6734";
 (function(){
  const LONG=10*60000;let hiddenAt=0,touched=0;
  ['pointerdown','keydown'].forEach(type=>document.addEventListener(type,()=>{touched=Date.now();},{capture:true,passive:true}));
