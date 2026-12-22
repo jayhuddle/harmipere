@@ -3775,7 +3775,7 @@ function phTasksPage(items,today,close){
  const ov=phEl('div','ph-ov ph-tv');ov.addEventListener('scroll',()=>{if(ov.isConnected)plakatTasksScroll=ov.scrollTop;},{passive:true});
  const bar=phEl('div','ph-ovt');bar.append(phEl('span','ph-mono','Ülesanded'));ov.append(bar);
  const open=phOpenTasks(items),count=open.filter(item=>!completing.has(item.key)).length;
- const head=phEl('div','ph-ovh');head.append(phEl('b','',String(count)),phEl('small','','lahti'));ov.append(head);
+ const head=phEl('div','ph-ovh');head.append(phEl('b','',String(count)),phEl('small','','teha'));ov.append(head);
  const dated=open.filter(item=>item.deadline).sort((a,b)=>a.deadline.localeCompare(b.deadline)),undated=open.filter(item=>!item.deadline);
  const section=(title,list)=>{
   ov.append(phEl('div','ph-sec',title+' · '+list.filter(item=>!completing.has(item.key)).length));
@@ -3879,10 +3879,10 @@ function plakatHome(view,pager,items,today){
   }
   // ülesannete slaab (ilma ringideta)
   const open=phOpenTasks(items).filter(item=>!completing.has(item.key)),
-   // Päevaplokis juba nähtavat ülesannet siin ei korrata (23.12): slaab näitab järgmisi. Märgi arv „N lahti” loeb kõiki.
+   // Päevaplokis juba nähtavat ülesannet siin ei korrata (23.12): slaab näitab järgmisi. Märgi arv „N teha” loeb kõiki.
    dated=open.filter(item=>item.deadline&&!onTop.has(item.key)).sort((x,y)=>x.deadline.localeCompare(y.deadline)),und=open.filter(item=>!item.deadline).length;
   tasks.replaceChildren();
-  const thd=phEl('div','ph-hd');thd.append(phEl('span','ph-mono','Ülesanded'));const tb=phEl('span','ph-bd');tb.append(phEl('span','',open.length?open.length+' lahti':'kõik tehtud ✓'));thd.append(tb);tasks.append(thd);
+  const thd=phEl('div','ph-hd');thd.append(phEl('span','ph-mono','Ülesanded'));const tb=phEl('span','ph-bd');tb.append(phEl('span','',open.length?open.length+' teha':'kõik tehtud ✓'));thd.append(tb);tasks.append(thd);
   const tl=phEl('div','ph-trs');
   // Kuni 3 lähimat (2, kui kolmas ei mahu), ülejäänu kohta rida "+N veel" (Jüri 23.11: rohkem oleks liiga kirju). Hoiatusajas kinkekaart
   // (gift-cards.js) tõuseb teiseks reaks, kui see muidu kahe lähima hulka ei mahuks.
@@ -6634,7 +6634,7 @@ if(typeof initTileToggle==='function')initTileToggle();
 if(typeof initSwipeToggle==='function')initSwipeToggle();
 if(typeof initPlakatToggle==='function')initPlakatToggle();
 pereApplyStart();</script>
-<script>window.PERE_BUILD="c9cf9cff95d9";
+<script>window.PERE_BUILD="4ef8124369e2";
 (function(){
  const LONG=10*60000;let hiddenAt=0,touched=0;
  ['pointerdown','keydown'].forEach(type=>document.addEventListener(type,()=>{touched=Date.now();},{capture:true,passive:true}));
