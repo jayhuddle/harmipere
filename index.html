@@ -2117,8 +2117,8 @@ textarea::placeholder,input::placeholder{color:color-mix(in srgb,var(--muted) 88
 #plakatView .ph-tv:has(.ph-tq.open) .ph-back{opacity:0;pointer-events:none}
 #plakatView .ph-tq .ph-tqe{margin-left:auto;background:none;color:inherit;border:2px solid currentColor}
 @media (prefers-reduced-motion:reduce){#plakatView .ph-tq{transition:none}}
-/* Ülevaate slaabid (päev, nädal, ülesanded, kuu): ilma brauseri puutehelenduseta enne avanemist; vajutust näitab motion.js kerge kokkutõmme. */
-#plakatView :is(.ph-slab,.ph-a,.ph-b){-webkit-tap-highlight-color:transparent}
+/* Kogu äpp ilma brauseri sinise puutehelenduseta (omadus pärineb kõigile lehe osadele); nuppude vajutust näitab motion.js kerge kokkutõmme. */
+:root{-webkit-tap-highlight-color:transparent}
 /* Kuu vaade: valitud ja tänane päev koolivaheaja ribal on alati ümarate nurkadega (märgistus eraldi kihina); riba ise jääb katkematuks. */
 #plakatView .pk-month .pk-c.brk:is(.today,.sel){isolation:isolate;z-index:1;background:var(--band);box-shadow:none}
 #plakatView .pk-month .pk-c.brk:is(.today,.sel):after{content:'';display:block;position:absolute;inset:0;width:auto;height:auto;transform:none;z-index:-1;border-radius:11px;background:none;pointer-events:none}
@@ -6634,7 +6634,7 @@ if(typeof initTileToggle==='function')initTileToggle();
 if(typeof initSwipeToggle==='function')initSwipeToggle();
 if(typeof initPlakatToggle==='function')initPlakatToggle();
 pereApplyStart();</script>
-<script>window.PERE_BUILD="4ef8124369e2";
+<script>window.PERE_BUILD="10aa4f072932";
 (function(){
  const LONG=10*60000;let hiddenAt=0,touched=0;
  ['pointerdown','keydown'].forEach(type=>document.addEventListener(type,()=>{touched=Date.now();},{capture:true,passive:true}));
