@@ -2394,8 +2394,9 @@ body:after{content:'';position:absolute;top:0;left:0;right:0;height:180px;z-inde
      if(job.save){await dropJob(job.id);tellSave(job,{ok:true,res:res||{}});continue;}
     }catch(error){
      const message=String(error&&error.message||'');
-     if(error.network||error.auth||/Server ei vastanud/.test(message)||(job.save&&/salvestus on käimas|toiming on käimas|hetke pärast/i.test(message))){
+     if(error.network||error.auth||/Server ei vastanud/.test(message)||/salvestus on käimas|toiming on käimas|hetke pärast/i.test(message)){
       if(job.save){changeJob(job.id,{tries:(job.tries||0)+1});tellSave({...job,tries:(job.tries||0)+1},{waiting:true});if(error.auth)enqueue(()=>flushOutbox());else retryLater();}
+      else if(!error.auth)retryLater(); // „tehtud” märge jääb ootele ka siis, kui server oli korraks hõivatud
       break;
      }
      if(job.save){changeJob(job.id,{error:message||'Salvestamine ebaõnnestus.'});tellSave(job,{error:message});continue;}
@@ -4453,17 +4454,24 @@ const pencilIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 function editButton(item){
  const button=document.createElement('button');button.type='button';button.className='edit-item';button.title='Muuda';button.setAttribute('aria-label','Muuda: '+item.title);button.innerHTML=pencilIcon;
  button.onclick=()=>{overviewEditing={key:item.key,error:'',draft:{title:item.title,person:canonicalPerson(item.person),date:item.date||'',time:item.time||'',
-  end_time:item.endTime||'',location:item.location||'',deadline:item.deadline||'',notes:item.notes||''}};renderOverview();};
+  end_time:item.endTime||'',location:item.location||'',deadline:item.deadline||'',notes:item.notes||'',end_date:item.endDate||item.date||'',amount:String(item.amount||'').replace('.',',')}};renderOverview();};
  return button;
 }
 function editorCard(item,card){
- const edit=overviewEditing,draft=edit.draft,isEvent=item.kind==='event';
+ const edit=overviewEditing,draft=edit.draft,isEvent=item.kind==='event',isInvoice=item.kind==='invoice';
+ // Lõppkuupäev on näha kogupäevasel ja mitmepäevasel üritusel; alguse nihutamisel liigub see vormis kaasa.
+ const hasEnd=isEvent&&(!item.time||!!(item.endDate&&item.endDate>item.date));
  card.className='saved-card editing';
  savedText(card,'div',isEvent?'Muuda üritust':item.kind==='invoice'?'Muuda arvet':'Muuda ülesannet','kind');
  card.append(field(draft,'title','Nimetus'));
  const row=(...cells)=>{const line=document.createElement('div');line.className='row';line.append(...cells);card.append(line);};
- if(isEvent){row(field(draft,'person','Kelle kohta?','text',-1),field(draft,'date','Kuupäev','date'));row(field(draft,'time','Algusaeg','time'),field(draft,'end_time','Lõppaeg','time'));card.append(field(draft,'location','Koht'));}
+ if(isEvent){const start=field(draft,'date',hasEnd?'Algus':'Kuupäev','date'),end=hasEnd?field(draft,'end_date','Lõpp','date'):null;let from=draft.date;
+  if(end){row(field(draft,'person','Kelle kohta?','text',-1));row(start,end);
+   start.addEventListener('input',()=>{if(!draft.date||!from||draft.date===from)return;const input=end.querySelector('input');if(draft.end_date){draft.end_date=addDays(draft.end_date,Math.round((Date.parse(draft.date)-Date.parse(from))/86400000));input.value=draft.end_date;}from=draft.date;});}
+  else row(field(draft,'person','Kelle kohta?','text',-1),start);
+  row(field(draft,'time','Algusaeg','time'),field(draft,'end_time','Lõppaeg','time'));card.append(field(draft,'location','Koht'));}
  else row(field(draft,'person','Kelle kohta?','text',-1),field(draft,'deadline','Tähtaeg','date'));
+ if(isInvoice){const sum=field(draft,'amount','Summa'+(item.currency&&item.currency!=='EUR'?' ('+item.currency+')':' (€)'));sum.querySelector('input').inputMode='decimal';card.append(sum);}
  card.append(field(draft,'notes','Märkused','textarea'));
  if(edit.error)savedText(card,'p',edit.error,'status error');
  const actions=document.createElement('div'),buttons=[];actions.className='actions edit-actions';
@@ -4473,9 +4481,12 @@ function editorCard(item,card){
   if(!draft.title.trim())return fail('Lisa nimetus.');
   if(!draft.person||draft.person==='__other__')return fail('Vali, kelle kohta.');
   if(isEvent){if(!draft.date)return fail('Lisa kuupäev.');if(!!draft.time!==!!draft.end_time)return fail('Lisa nii algus- kui lõppaeg või jäta mõlemad tühjaks (kogupäevane).');
-   if(draft.time&&draft.end_time<=draft.time)return fail('Lõppaeg peab olema algusest hilisem.');}
+   const last=hasEnd&&draft.end_date||draft.date;if(last<draft.date)return fail('Lõpp ei saa olla enne algust.');
+   if(draft.time&&last+draft.end_time<=draft.date+draft.time)return fail('Lõppaeg peab olema algusest hilisem.');}
   const changes={title:draft.title.trim(),person:draft.person.trim(),notes:draft.notes};
   if(isEvent)Object.assign(changes,{date:draft.date,time:draft.time,endTime:draft.end_time,location:draft.location});else changes.deadline=draft.deadline;
+  if(hasEnd&&(draft.date!==item.date||(draft.end_date||draft.date)!==(item.endDate||item.date)))changes.endDate=draft.end_date&&draft.end_date>draft.date?draft.end_date:'';
+  if(isInvoice){const sum=draft.amount.trim().replace(',','.');if(sum&&!/^\d+(\.\d{1,2})?$/.test(sum))return fail('Sisesta arve summa numbrina.');if(Number(sum)!==Number(item.amount||0)||!sum!==!item.amount)changes.amount=sum;}
   if(editLater(item,changes)){overviewEditing=null;renderOverview();overviewStatus('Muudetud ✓');return;}
   buttons.forEach(button=>button.disabled=true);
   google.script.run.withSuccessHandler(response=>{Object.assign(item,response.item);overviewEditing=null;renderOverview();overviewStatus('Muudatus salvestatud.');overviewNotice='Muudatus salvestatud.';loadOverview();})
@@ -5765,10 +5776,13 @@ function editLater(item,changes,was){
  if(typeof window==='undefined'||typeof window.pereEditLater!=='function')return false;
  const old=name=>was&&name in was?was[name]:name==='person'?canonicalPerson(item.person||''):item[name]||'',diff={};
  for(const name of Object.keys(changes))if(String(changes[name]||'')!==String(old(name)))diff[name]=String(changes[name]||'');
+ // Vormis antud lõpp saadetakse alati koos uue algusega, muidu nihutaks server selle ise.
+ if('endDate' in changes&&'date' in diff)diff.endDate=String(changes.endDate||'');
  if(!Object.keys(diff).length)return true;
  const patch={...diff},before={};
+ if(patch.amount&&!item.currency)patch.currency='EUR';
  // Mitmepäevase ürituse lõpp nihkub kuupäevaga kaasa (sama mis serveris, pereUpdateSaved).
- if(patch.date&&item.endDate&&item.date)patch.endDate=addDays(item.endDate,Math.round((Date.parse(patch.date)-Date.parse(item.date))/86400000));
+ if(patch.date&&!('endDate' in patch)&&item.endDate&&item.date)patch.endDate=addDays(item.endDate,Math.round((Date.parse(patch.date)-Date.parse(item.date))/86400000));
  for(const name of Object.keys(patch))before[name]=was&&name in was?was[name]:item[name]||'';
  if(!window.pereEditLater({key:item.key,changes:diff},{title:patch.title||item.title,edit:{key:item.key,patch,before}}))return false;
  Object.assign(item,patch);cacheOverview();return true;
@@ -6620,7 +6634,7 @@ if(typeof initTileToggle==='function')initTileToggle();
 if(typeof initSwipeToggle==='function')initSwipeToggle();
 if(typeof initPlakatToggle==='function')initPlakatToggle();
 pereApplyStart();</script>
-<script>window.PERE_BUILD="0fb1d7e4b03a";
+<script>window.PERE_BUILD="c9cf9cff95d9";
 (function(){
  const LONG=10*60000;let hiddenAt=0,touched=0;
  ['pointerdown','keydown'].forEach(type=>document.addEventListener(type,()=>{touched=Date.now();},{capture:true,passive:true}));
