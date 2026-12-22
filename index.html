@@ -2125,6 +2125,13 @@ textarea::placeholder,input::placeholder{color:color-mix(in srgb,var(--muted) 88
 #plakatView .pk-month .pk-c.brk.sel:after{box-shadow:inset 0 0 0 2px var(--mac)}
 #plakatView .pk-month .pk-c.brk.today:after{background:var(--mac)}
 #plakatView .pk-month .pk-c.brk.today.sel:after{box-shadow:0 0 0 2px var(--mbg),0 0 0 4px var(--mac)}
+/* Päeva leht: märkuse esimene rida kohe näha (plakat.js plakatNotePreview), avatuna pealkiri „Märkused”. */
+#plakatView .pk-li details summary{max-width:100%}
+#plakatView .pk-li details summary:before{flex:none}
+#plakatView .pk-li .pk-n1{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400;font-size:12.5px;line-height:1.45}
+#plakatView .pk-li details:not([open]) .pk-n2,#plakatView .pk-li details[open] .pk-n1{display:none}
+/* Sisesta puuteekraanil: lohistamise ja failipiiride juhis peidus; piir öeldakse siis, kui fail ei sobi (prepare-file.js). */
+@media (hover:none) and (pointer:coarse){:root[data-plakat="1"] #inputView :is(.drop-hint,#images:empty){display:none}}
 /* Inimesed (genereeritud work/people.json põhjal) */
 .saved-person.person-eia{background:linear-gradient(135deg,#fde047,#f59e0b);color:#422c00;box-shadow:0 3px 10px rgba(245,158,11,0.35)}
 .chip-eia{--chip:#f59e0b;--chip-bg:linear-gradient(135deg,#fde047,#f59e0b)}
@@ -2238,7 +2245,7 @@ body:after{content:'';position:absolute;top:0;left:0;right:0;height:180px;z-inde
 <label for="text">Teade, kutse või sinu enda märkus</label>
 <div class="text-wrap"><textarea id="text" maxlength="20000" placeholder="Kleebi siia tekst või kuvatõmmis…&#10;&#10;Näiteks: Palun tellige jalgpallivorm 20.10.2026 hiljemalt. Hind 35 eurot."></textarea><button id="micButton" class="mic-button" type="button" aria-label="Räägi (eesti keeles)" title="Räägi (eesti keeles)" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg></button></div>
 
-<div id="drop" class="drop"><div class="image-actions"><button id="pick" type="button">+ Lisa pildid / PDF</button><button id="camera" type="button" title="Pildista kutset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>Pildista</button></div><input id="files" type="file" accept="image/png,image/jpeg,image/webp,application/pdf" multiple hidden><input id="cameraFile" type="file" accept="image/*" capture="environment" hidden><p class="hint">Või lohista siia / kleebi Ctrl+V.<br>Kuni 3 faili · PNG, JPG, WebP, PDF · kuni 4 MB fail, kokku 8 MB</p><div id="images" class="images"></div></div>
+<div id="drop" class="drop"><div class="image-actions"><button id="pick" type="button">+ Lisa pildid / PDF</button><button id="camera" type="button" title="Pildista kutset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>Pildista</button></div><input id="files" type="file" accept="image/png,image/jpeg,image/webp,application/pdf" multiple hidden><input id="cameraFile" type="file" accept="image/*" capture="environment" hidden><p class="hint drop-hint">Või lohista siia / kleebi Ctrl+V.<br>Kuni 3 faili · PNG, JPG, WebP, PDF · kuni 4 MB fail, kokku 8 MB</p><div id="images" class="images"></div></div>
 <details id="refine" class="refine"><summary><span class="refine-title">Täpsusta</span> <span id="refineSummary" class="refine-summary"></span></summary><div class="row"><div><label for="person">Kelle kohta?</label><div id="personPicker" class="person-chips" role="group" aria-label="Kelle kohta"></div><select id="person" hidden><option value="">Tuvasta sisust</option><option value="Eia-Liisa">Eia</option><option value="Otto Johan">Otto</option><option value="Elle-Riin">Elle</option><option value="Kogu pere">Pere</option><option value="__other__">Muu – sisesta</option></select><input id="personOther" type="text" maxlength="80" placeholder="Sisesta nimi" aria-label="Muu nimi" hidden></div>
 <div><label for="sourceDate">Algse sõnumi kuupäev</label><input type="date" id="sourceDate"><p class="hint">Vaikimisi täna. Vanema teate puhul vali sõnumi kuupäev.</p></div></div><div class="refine-note"><p class="hint">Töötlemisel saadetakse lisatud tekst ja pildid Gemini API-le.</p>
 <p class="hint">Vaata tulemus üle ja salvesta iga kirje eraldi. Algne fail jääb salvestamisel Drive’i alles.</p></div></details>
@@ -2996,7 +3003,7 @@ function plakatRow(item,kind,day,today,mini){
  else if(kind==='event'){time.className='tg';time.textContent=item.date<day?'JÄTKUB':'KOGU PÄEV';}
  else{const gift=typeof giftCard==='function'&&giftCard(item);time.className='tg';time.textContent=kind==='late'?(gift?'AEGUNUD':'ÜLE TÄHTAJA'):gift?'AEGUB':item.deadline===today?'TÄNA':'TÄHTAEG';}
  const body=document.createElement('div');body.className='pk-body';
- const title=document.createElement('h3');title.textContent=item.title+(item.kind==='invoice'&&item.amount?' · '+item.amount+' '+(item.currency||''):'');
+ const title=document.createElement('h3');title.textContent=plakatTitle(item);
  if(kind!=='event'&&typeof giftCard==='function'&&giftCard(item))title.prepend(giftIconNode('pk-gift'));
  body.append(title);
  const meta=document.createElement('p');
@@ -3017,13 +3024,28 @@ function plakatRow(item,kind,day,today,mini){
  if(!mini&&kind!=='event'&&item.relatedEvent){const rel=plakatRelatedLink(item,'pk-rel');if(rel)body.append(rel);}
  // Märkused: sama lahtiklõpsatav "Märkused" nagu klassikalises vaates (lingid ja pildid sees); rea puudutus avab muutmise, märkuste puudutus ainult laiendab.
  const nl=String.fromCharCode(10),rest=(item.notes||'').split(nl).filter(line=>!/^Kaasa:/i.test(line.trim())).join(nl).trim(),shown=Object.assign({},item,{notes:rest});
- if(!mini&&(rest||(item.imageUrls&&item.imageUrls.length))){savedNotes(body,shown);const det=body.querySelector('details');if(det)det.onclick=event=>event.stopPropagation();const imgs=body.lastElementChild;if(imgs&&imgs.tagName==='P'&&!imgs.className)imgs.onclick=event=>event.stopPropagation();}
+ if(!mini&&plakatShortNote(shown)){const note=document.createElement('p');note.className='saved-notes';linkedNotes(note,rest);note.onclick=event=>{if(event.target.closest&&event.target.closest('a'))event.stopPropagation();};body.append(note);}
+ else if(!mini&&(rest||(item.imageUrls&&item.imageUrls.length))){savedNotes(body,shown);plakatNotePreview(body,rest);const det=body.querySelector('details');if(det)det.onclick=event=>event.stopPropagation();const imgs=body.lastElementChild;if(imgs&&imgs.tagName==='P'&&!imgs.className)imgs.onclick=event=>event.stopPropagation();}
  row.append(time,body);
  if(kind!=='event'&&!mini){const chk=document.createElement('button');chk.type='button';chk.className='pk-chk';chk.setAttribute('aria-label','Märgi tehtuks: '+item.title);chk.innerHTML='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';chk.onclick=event=>{event.stopPropagation();plakatTick(item);plakatClick(item.key,'.complete-button');};row.append(chk);}
  else if(!mini){const slot=document.createElement('span');slot.className='pk-slot';if(typeof eventIconNode==='function'){const ic=eventIconNode(item);ic.classList.add('pk-ei');slot.append(ic);}row.append(slot);}
  // Kuu minikaart: puudutus viib päeva lehele selle kirjega (vilgub); muutmine on päeva lehel.
  body.onclick=time.onclick=mini?()=>plakatMonthOpen(item,day,today):()=>plakatClick(item.key,'.edit-item');
  return row;
+}
+// Arve summa pealkirjas: „85 €”, sendid ainult siis, kui neid on („12,50 €”); muu valuuta jääb koodiga.
+function plakatMoney(amount,currency){
+ const raw=String(amount||'').trim(),cur=String(currency||'').trim(),m=/^(\d+)(?:[.,](\d{1,2}))?$/.exec(raw),unit=!cur||cur.toUpperCase()==='EUR'?'€':cur;
+ if(!m)return (raw+' '+cur).trim();
+ const cents=(m[2]||'').padEnd(2,'0');return m[1]+(cents==='00'?'':','+cents)+'\u00a0'+unit;
+}
+function plakatTitle(item){return item.title+(item.kind==='invoice'&&item.amount?' · '+plakatMoney(item.amount,item.currency):'');}
+// Ühe reaga lühike märkus on kohe näha, ilma avamiseta; pikemal, mitmerealisel või failiga märkusel paistab esimene rida, puudutus avab kõik.
+function plakatShortNote(item){const text=item.notes||'';return !!text&&text.length<=90&&!/\n/.test(text)&&!(item.imageUrls&&item.imageUrls.length);}
+function plakatNotePreview(body,text){
+ const sum=body.querySelector('details>summary'),first=(text||'').split('\n').map(line=>line.trim()).find(line=>line&&!/^https?:\/\/\S+$/i.test(line));if(!sum||!first)return;
+ const line=document.createElement('span'),open=document.createElement('span');line.className='pk-n1';line.textContent=first;open.className='pk-n2';open.textContent='Märkused';
+ sum.textContent='';sum.append(line,open);
 }
 // Kuu minikaardi puudutus: päeva leht + vilgutus; tähtajatu ülesanne → ülesannete leht; möödunud päev → muutmine.
 function plakatMonthOpen(item,day,today){
@@ -3519,7 +3541,7 @@ function phDay(day){const [name,color,ink]=PLAKAT_DAYS[plakatDow(day)];return {l
 function phDaysBetween(a,b){return Math.round((Date.parse(b+'T12:00:00Z')-Date.parse(a+'T12:00:00Z'))/86400000);}
 function phSlug(item){return personSlug(canonicalPerson(item.person||''));}
 function phPill(item){const tag=phEl('span','pk-pp pk-'+phSlug(item),shortPerson(item.person||'')||'—');tag.classList.add('ph-pp');return tag;}
-function phTitle(item){return item.title+(item.kind==='invoice'&&item.amount?' · '+item.amount+' '+(item.currency||''):'');}
+function phTitle(item){return plakatTitle(item);}
 // Ülesannete plokk: 3 rida (või 2, kui kolmas jääks alumise vihje "N tähtajata ›" peale) + rida "+N veel", kui tähtajaga ülesandeid on rohkem.
 // Kui ka "+N veel" rida ei mahu, liidetakse see vihje ritta ("+N veel · 2 tähtajata"). Mõõdetakse pärast paigutust ja akna suuruse muutusel.
 function phFitTasks(slab){
@@ -3669,7 +3691,7 @@ function phFill(layer,day,mode,today,items,now){
  if(!list.length){body.append(phEl('div','ph-free','Vaba päev. Midagi pole planeeritud.'));}
  else{list.slice(0,max).forEach(entry=>body.append(phRowNode(entry,day,today,now)));if(list.length>max)body.append(phEl('div','ph-more','+'+(list.length-max)+' veel'));}
  layer.append(body);
- return {total:total,list:list};
+ return {total:total,list:list,shown:new Set(list.slice(0,max).map(entry=>entry.item.key))};
 }
 function phTabText(home,today,items,now){
  if(home.mode==='eve'){const n=plakatItems(home.day,today,items).events.length+plakatItems(home.day,today,items).tasks.length;return 'Homseks valmis · '+n+(n===1?' asi':' asja');}
@@ -3828,9 +3850,9 @@ function plakatHome(view,pager,items,today){
   const n=tallinnNow(),info=phHome(items,today,n);
   const sel=plakatHomeSel&&plakatHomeSel!==info.day&&plakatHomeSel>=today&&plakatHomeSel<=addDays(today,6)?plakatHomeSel:'';
   if(!sel)plakatHomeSel='';
-  phFill(aWrap,info.day,info.mode,today,items,n);
+  let onTop=phFill(aWrap,info.day,info.mode,today,items,n).shown;
   const ai=phDay(info.day);a.style.setProperty('--c',ai.color);a.style.setProperty('--on',ai.on);a.dataset.ink=ai.dark?'dark':'light';
-  if(sel){phFill(bWrap,sel,'sel',today,items,n);const bi=phDay(sel);b.style.setProperty('--c',bi.color);b.style.setProperty('--on',bi.on);b.dataset.ink=bi.dark?'dark':'light';}
+  if(sel){onTop=phFill(bWrap,sel,'sel',today,items,n).shown;const bi=phDay(sel);b.style.setProperty('--c',bi.color);b.style.setProperty('--on',bi.on);b.dataset.ink=bi.dark?'dark':'light';}
   zone.classList.toggle('b-open',!!sel);
   // Pühade kaunistus päevaplokil (plakat-holiday.js); sama kiht jääb 30 s värskendustel alles, vahetub ainult päeva/teema muutudes.
   // Õhtul näitab plokk homset, aga tänase püha kaunistus jääb (31.12 õhtul ilutulestik, mitte homne konfetti); tavapäeva õhtul homse püha eelvaade.
@@ -3855,17 +3877,20 @@ function plakatHome(view,pager,items,today){
    };chips.append(chip);
   }
   // ülesannete slaab (ilma ringideta)
-  const open=phOpenTasks(items).filter(item=>!completing.has(item.key)),dated=open.filter(item=>item.deadline).sort((x,y)=>x.deadline.localeCompare(y.deadline)),und=open.filter(item=>!item.deadline).length;
+  const open=phOpenTasks(items).filter(item=>!completing.has(item.key)),
+   // Päevaplokis juba nähtavat ülesannet siin ei korrata (23.12): slaab näitab järgmisi. Märgi arv „N lahti” loeb kõiki.
+   dated=open.filter(item=>item.deadline&&!onTop.has(item.key)).sort((x,y)=>x.deadline.localeCompare(y.deadline)),und=open.filter(item=>!item.deadline).length;
   tasks.replaceChildren();
   const thd=phEl('div','ph-hd');thd.append(phEl('span','ph-mono','Ülesanded'));const tb=phEl('span','ph-bd');tb.append(phEl('span','',open.length?open.length+' lahti':'kõik tehtud ✓'));thd.append(tb);tasks.append(thd);
   const tl=phEl('div','ph-trs');
   // Kuni 3 lähimat (2, kui kolmas ei mahu), ülejäänu kohta rida "+N veel" (Jüri 23.11: rohkem oleks liiga kirju). Hoiatusajas kinkekaart
   // (gift-cards.js) tõuseb teiseks reaks, kui see muidu kahe lähima hulka ei mahuks.
-  const slabList=dated.slice(0,3),giftNext=typeof giftWarn==='function'&&dated.find(item=>giftWarn(item,today)&&!dated.slice(0,2).includes(item));
+  const slabList=dated.slice(0,3),near=dated.slice(0,2),
+   giftNext=typeof giftWarn==='function'&&!near.some(item=>giftWarn(item,today))&&dated.find(item=>giftWarn(item,today));
   if(giftNext){const at=slabList.indexOf(giftNext);if(at>=0)slabList.splice(at,1);slabList.splice(Math.min(1,slabList.length),0,giftNext);slabList.length=Math.min(3,slabList.length);}
   if(dated.length)tl.dataset.total=String(dated.length);
   slabList.forEach(item=>{const r=phEl('div','ph-tr'+(item.deadline<today?' late':'')),tx=phEl('span','ph-ttx',phTitle(item));if(phGift(item))tx.prepend(giftIconNode('pk-gift'));r.append(tx,phEl('small','',phDueText(item,today)));tl.append(r);});
-  if(!dated.length)tl.append(phEl('div','ph-tr',open.length?'Tähtajaga ülesandeid pole.':'Kõik tehtud.'));
+  if(!dated.length)tl.append(phEl('div','ph-tr',!open.length?'Kõik tehtud.':open.length>und?'Rohkem tähtajaga ülesandeid pole.':'Tähtajaga ülesandeid pole.'));
   tasks.append(tl);const th=phEl('div','ph-hint');th.append(phEl('span','',und?und+' tähtajata':'ava'),phEl('span','','›'));tasks.append(th);
   phFitTasks(tasks);
   // ülesannete leht uuesti (loendurid)
@@ -6595,7 +6620,7 @@ if(typeof initTileToggle==='function')initTileToggle();
 if(typeof initSwipeToggle==='function')initSwipeToggle();
 if(typeof initPlakatToggle==='function')initPlakatToggle();
 pereApplyStart();</script>
-<script>window.PERE_BUILD="410b4c8156af";
+<script>window.PERE_BUILD="0fb1d7e4b03a";
 (function(){
  const LONG=10*60000;let hiddenAt=0,touched=0;
  ['pointerdown','keydown'].forEach(type=>document.addEventListener(type,()=>{touched=Date.now();},{capture:true,passive:true}));
