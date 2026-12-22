@@ -2150,6 +2150,8 @@ textarea::placeholder,input::placeholder{color:color-mix(in srgb,var(--muted) 88
 @keyframes phCloud{0%,100%{transform:none}30%{transform:translateX(-2px)}70%{transform:translateX(2px)}}
 /* E-kirjade lehel on arv juba suurelt üleval („2 kirja ootab”), menüünupul seda ei korrata. */
 :root[data-plakat="1"] .view-nav #mailTab[aria-pressed="true"] #mailCount{display:none!important}
+/* Eelvaate kohal on pealkiri „Vaata üle ja täpsusta”; sama jutt olekureal jääb Plakatis ainult ekraanilugejale. */
+:root[data-plakat="1"] #status.st-ready{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;margin:-1px!important;padding:0!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important}
 /* Inimesed (genereeritud work/people.json põhjal) */
 .saved-person.person-eia{background:linear-gradient(135deg,#fde047,#f59e0b);color:#422c00;box-shadow:0 3px 10px rgba(245,158,11,0.35)}
 .chip-eia{--chip:#f59e0b;--chip-bg:linear-gradient(135deg,#fde047,#f59e0b)}
@@ -2945,10 +2947,15 @@ function plakatClick(key,selector){
  const target=card&&card.querySelector(selector);if(target)target.click();
 }
 // Seotud ürituse link ülesandel ("Üritus: pealkiri · kuupäev ↗"), nagu klassikalises vaates; vajutus avab ürituse päeva plakati ja tõstab rea esile.
+// Seotud ürituse nupul pole järgmise aasta arvu, kui üritus on aasta sees („T 5. jaan”); muidu lõigati kuupäev pooleks.
+function plakatRelDay(date,today){
+ const text=typeof shortDay==='function'?shortDay(date):plakatShort(date);
+ return today&&date>=today&&date<addDays(today,360)?text.replace(/ \d{4}$/,''):text;
+}
 function plakatRelatedLink(item,cls){
  const rel=item&&item.relatedEvent;if(!rel)return null;
  const link=document.createElement('button');link.type='button';link.className=cls;link.title='Ava seotud üritus';
- const label=document.createElement('span');label.className='pk-rel-t';label.textContent=rel.title+' · '+(typeof shortDay==='function'?shortDay(rel.date):plakatShort(rel.date));link.setAttribute('aria-label','Ava seotud üritus: '+label.textContent);
+ const label=document.createElement('span');label.className='pk-rel-t';label.textContent=rel.title+' · '+plakatRelDay(rel.date,savedOverview&&savedOverview.today);link.setAttribute('aria-label','Ava seotud üritus: '+label.textContent);
  const icon=document.createElement('span');icon.setAttribute('aria-hidden','true');icon.innerHTML=typeof linkIcon!=='undefined'?linkIcon:'↗';
  link.append(label,icon);link.onclick=event=>{event.stopPropagation();plakatOpenEvent(rel);};
  return link;
@@ -3020,7 +3027,7 @@ function plakatRow(item,kind,day,today,mini){
  const time=document.createElement('time');
  if(kind==='event'&&item.time){time.textContent=item.time;if(item.endTime){const small=document.createElement('small');small.textContent='–'+item.endTime;time.append(small);}}
  else if(kind==='event'){time.className='tg';time.textContent=item.date<day?'JÄTKUB':'KOGU PÄEV';}
- else{const gift=typeof giftCard==='function'&&giftCard(item);time.className='tg';time.textContent=kind==='late'?(gift?'AEGUNUD':'ÜLE TÄHTAJA'):gift?'AEGUB':item.deadline===today?'TÄNA':'TÄHTAEG';}
+ else{const gift=typeof giftCard==='function'&&giftCard(item);time.className='tg';time.textContent=kind==='late'?(gift?'AEGUNUD':'ÜLE TÄHTAJA'):gift?'AEGUB':item.deadline===today?(item.kind==='invoice'?'MAKSA':'TEE'):'TÄHTAEG';}
  const body=document.createElement('div');body.className='pk-body';
  const title=document.createElement('h3');title.textContent=mini?plakatTitle(item):item.title;
  if(kind!=='event'&&typeof giftCard==='function'&&giftCard(item))title.prepend(giftIconNode('pk-gift'));
@@ -3245,7 +3252,7 @@ function plakatMonthDraw(page,view,pager,items,today,dir){
  const dh=el('div','pk-dh');
  if(plakatSel==='undated'){
   dh.append(el('span','','TÄHTAJATA ÜLESANDED'));sheet.append(dh);
-  undated.forEach(item=>{const row=plakatRow(item,'task',today,today,true);row.querySelector('time').textContent='TÄHTAJATA';sheet.append(row);});
+  undated.forEach(item=>{const row=plakatRow(item,'task',today,today,true);row.querySelector('time').textContent='';sheet.append(row);});
  }else{
   const d=new Date(plakatSel+'T12:00:00Z'),dayEntry=byDay.get(plakatSel)||{events:[],tasks:[]};
   const names=['pühapäev','esmaspäev','teisipäev','kolmapäev','neljapäev','reede','laupäev'];
@@ -3837,7 +3844,8 @@ function phTasksPage(items,today,close){
    const text=phEl('div','ph-tt'),title2=phEl('span','ph-ttl',phTitle(item));title2.append(phPill(item));text.append(title2);
    const tomorrow=addDays(today,1);
    if(phGift(item))title2.prepend(giftIconNode('pk-gift'));
-   text.append(phEl('small','',phDueCall(item,today)));
+   // Tähtajata rühmas ütleb pealkiri selle juba ära.
+   if(item.deadline)text.append(phEl('small','',phDueCall(item,today)));
    const rel=plakatRelatedLink(item,'ph-rel');if(rel)text.append(rel);
    row.append(ring,text);row.onclick=()=>plakatClick(item.key,'.edit-item');ov.append(row);
    if(!phGift(item)&&!completing.has(item.key)&&!String(item.key).startsWith('pending-')&&typeof moveDeadline==='function')ov.append(phQuickRow(item,today,row,title2));
@@ -5899,7 +5907,7 @@ if(typeof window!=='undefined'){
  window.pereSavesChanged=()=>{saveLaterPaint();saveLaterBar();};
  window.pereOutboxSent=()=>{if(overviewLoading)overviewAgain=true;else loadOverview();};
 }
-function status(text, error=false){updateRefine();$('status').textContent=text;$('status').classList.toggle('error',error);if(error&&typeof pereHaptic==='function')pereHaptic('err');}
+function status(text, error=false){updateRefine();$('status').textContent=text;$('status').classList.toggle('error',error);$('status').classList.toggle('st-ready',!error&&text.startsWith('Eelvaade valmis'));if(error&&typeof pereHaptic==='function')pereHaptic('err');}
 function resetResult(){result=null;sourceSnapshot=null;$('results').hidden=true;$('cards').replaceChildren();}
 function setBusy(value){busy=value;['analyze','pick','camera','cameraFile','text','person','personOther','sourceDate','files'].forEach(id=>$(id).disabled=value);$('analyze').innerHTML=value?'<span class="busy-sparks"><i></i><i></i><i></i></span>Töötlen…':'Sisesta info'+"<svg class=\"enter-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4\"/><path d=\"m10 17 5-5-5-5\"/><path d=\"M15 12H3\"/></svg>";renderImages();}
 function sourcePerson(){return $('person').value==='__other__' ? $('personOther').value.trim() : $('person').value;}
@@ -6685,7 +6693,7 @@ if(typeof initTileToggle==='function')initTileToggle();
 if(typeof initSwipeToggle==='function')initSwipeToggle();
 if(typeof initPlakatToggle==='function')initPlakatToggle();
 pereApplyStart();</script>
-<script>window.PERE_BUILD="4716e7a7727d";
+<script>window.PERE_BUILD="7ac6345ebbc6";
 (function(){
  const LONG=10*60000;let hiddenAt=0,touched=0;
  ['pointerdown','keydown'].forEach(type=>document.addEventListener(type,()=>{touched=Date.now();},{capture:true,passive:true}));
