@@ -2117,6 +2117,8 @@ textarea::placeholder,input::placeholder{color:color-mix(in srgb,var(--muted) 88
 #plakatView .ph-tv:has(.ph-tq.open) .ph-back{opacity:0;pointer-events:none}
 #plakatView .ph-tq .ph-tqe{margin-left:auto;background:none;color:inherit;border:2px solid currentColor}
 @media (prefers-reduced-motion:reduce){#plakatView .ph-tq{transition:none}}
+/* Ülevaate slaabid (päev, nädal, ülesanded, kuu): ilma brauseri puutehelenduseta enne avanemist; vajutust näitab motion.js kerge kokkutõmme. */
+#plakatView :is(.ph-slab,.ph-a,.ph-b){-webkit-tap-highlight-color:transparent}
 /* Inimesed (genereeritud work/people.json põhjal) */
 .saved-person.person-eia{background:linear-gradient(135deg,#fde047,#f59e0b);color:#422c00;box-shadow:0 3px 10px rgba(245,158,11,0.35)}
 .chip-eia{--chip:#f59e0b;--chip-bg:linear-gradient(135deg,#fde047,#f59e0b)}
@@ -6587,7 +6589,7 @@ if(typeof initTileToggle==='function')initTileToggle();
 if(typeof initSwipeToggle==='function')initSwipeToggle();
 if(typeof initPlakatToggle==='function')initPlakatToggle();
 pereApplyStart();</script>
-<script>window.PERE_BUILD="c8b66905ddea";
+<script>window.PERE_BUILD="392b84205fb7";
 (function(){
  const LONG=10*60000;let hiddenAt=0,touched=0;
  ['pointerdown','keydown'].forEach(type=>document.addEventListener(type,()=>{touched=Date.now();},{capture:true,passive:true}));
