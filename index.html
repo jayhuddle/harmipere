@@ -2148,6 +2148,8 @@ textarea::placeholder,input::placeholder{color:color-mix(in srgb,var(--muted) 88
 @keyframes phSun{to{transform:rotate(90deg)}}
 @keyframes phSnow{0%{transform:translateY(-4px) rotate(-60deg);opacity:.2}35%{opacity:1}to{transform:none;opacity:1}}
 @keyframes phCloud{0%,100%{transform:none}30%{transform:translateX(-2px)}70%{transform:translateX(2px)}}
+/* E-kirjade lehel on arv juba suurelt üleval („2 kirja ootab”), menüünupul seda ei korrata. */
+:root[data-plakat="1"] .view-nav #mailTab[aria-pressed="true"] #mailCount{display:none!important}
 /* Inimesed (genereeritud work/people.json põhjal) */
 .saved-person.person-eia{background:linear-gradient(135deg,#fde047,#f59e0b);color:#422c00;box-shadow:0 3px 10px rgba(245,158,11,0.35)}
 .chip-eia{--chip:#f59e0b;--chip-bg:linear-gradient(135deg,#fde047,#f59e0b)}
@@ -2946,7 +2948,7 @@ function plakatClick(key,selector){
 function plakatRelatedLink(item,cls){
  const rel=item&&item.relatedEvent;if(!rel)return null;
  const link=document.createElement('button');link.type='button';link.className=cls;link.title='Ava seotud üritus';
- const label=document.createElement('span');label.className='pk-rel-t';label.textContent='Üritus: '+rel.title+' · '+(typeof shortDay==='function'?shortDay(rel.date):plakatShort(rel.date));
+ const label=document.createElement('span');label.className='pk-rel-t';label.textContent=rel.title+' · '+(typeof shortDay==='function'?shortDay(rel.date):plakatShort(rel.date));link.setAttribute('aria-label','Ava seotud üritus: '+label.textContent);
  const icon=document.createElement('span');icon.setAttribute('aria-hidden','true');icon.innerHTML=typeof linkIcon!=='undefined'?linkIcon:'↗';
  link.append(label,icon);link.onclick=event=>{event.stopPropagation();plakatOpenEvent(rel);};
  return link;
@@ -3257,7 +3259,10 @@ function plakatMonthDraw(page,view,pager,items,today,dir){
   if(typeof calQuickAllowed==='function'&&calQuickAllowed(plakatSel)){const date=plakatSel,addB=el('button','pk-add','+ Lisa '+shortDay(date));addB.type='button';
    addB.setAttribute('aria-label','Lisa midagi kuupäevale '+shortDay(date));addB.onclick=()=>calQuickOpen(date);sheet.append(addB);}
  }
- const leg=el('div','pk-leg');leg.innerHTML='<span><i class="pk-lg pk-elle"></i><i class="pk-lg pk-otto"></i>üritus</span><span><i class="pk-lg pk-tk"></i>ülesanne</span><span><i class="pk-lh">7</i>püha</span><span><i class="pk-lb"></i>vaheaeg</span>';
+ const leg=el('div','pk-leg');leg.innerHTML='<span><i class="pk-lg pk-elle"></i><i class="pk-lg pk-otto"></i>üritus</span><span><i class="pk-lg pk-tk"></i>ülesanne</span>';
+ // „Püha” ja „vaheaeg” ainult kuul, kus neid on.
+ {let hol=false,brk=false;for(let d=plakatMonth+'-01';d.slice(0,7)===plakatMonth;d=addDays(d,1)){const o=calOff(d);if(o.holiday)hol=true;if(o.school)brk=true;}
+  if(hol)leg.insertAdjacentHTML('beforeend','<span><i class="pk-lh">7</i>püha</span>');if(brk)leg.insertAdjacentHTML('beforeend','<span><i class="pk-lb"></i>vaheaeg</span>');}
  // Legendis "kinkekaart" ainult kuul, kus mõni kinkekaart aegub.
  if(typeof giftCard==='function'&&typeof giftIconNode==='function'&&[...byDay].some(([d,e])=>d.slice(0,7)===plakatMonth&&e.tasks.some(t=>giftCard(t)))){const s=el('span');s.append(giftIconNode('pk-gd'),document.createTextNode('kinkekaart'));leg.append(s);}
  page.append(top,head);if(st)page.append(st);page.append(dow,viewport,leg,sheet);
@@ -3427,7 +3432,7 @@ function renderPlakat(){
   sm.append(sw,sx);num.append(sm,wx);num.onclick=()=>view.classList.add('week-open');
   const st=document.createElement('div');st.className='pk-st';
   const diff=Math.round((Date.parse(day+'T12:00:00Z')-Date.parse(today+'T12:00:00Z'))/86400000);
-  const rel=i===0?'TÄNA · '+now:i===1?'HOMME':i===2?'ÜLEHOMME':diff>=14?Math.round(diff/7)+' NÄDALAT PÄRAST':diff+' PÄEVA PÄRAST';
+  const rel=i===0?'TÄNA':i===1?'HOMME':i===2?'ÜLEHOMME':diff>=14?Math.round(diff/7)+' NÄDALAT PÄRAST':diff+' PÄEVA PÄRAST';
   const off=calOff(day),offName=off.holiday||off.school;const left=document.createElement('span');left.textContent=rel+(offName?' · '+offName.toUpperCase():'');const badge=document.createElement('b');badge.textContent=total?total+(total===1?' asi':' asja'):'vaba';st.append(left,badge);
   if(near)plakatWxFill(wx,day,i===0?+now.slice(0,2):0);
   const list=document.createElement('div');list.className='pk-list';
@@ -3584,6 +3589,10 @@ function phWeekRange(a,b){
 }
 function phGift(item){return typeof giftCard==='function'&&!!giftCard(item);}
 // Ülesande tähtajarida; kinkekaardil „Aegub 12.03 · 8 nädala pärast · broneeri aegsasti” (gift-cards.js giftDueText).
+// Ülesannete lehel kutsub tänane rida tegutsema (Jüri 23.12); slaabil jääb lühike „Täna”.
+function phDueCall(item,today){
+ return item.deadline===today&&!phGift(item)?(item.kind==='invoice'?'Maksa täna!':'Tee täna!'):phDueText(item,today);
+}
 function phDueText(item,today){
  if(item.deadline&&phGift(item))return giftDueText(item,today,plakatShort(item.deadline));
  return !item.deadline?'Tähtajata':item.deadline<today?'Üle tähtaja · '+plakatShort(item.deadline):item.deadline===today?'Täna':item.deadline===addDays(today,1)?'Homme':'Tähtaeg '+plakatShort(item.deadline);
@@ -3828,7 +3837,7 @@ function phTasksPage(items,today,close){
    const text=phEl('div','ph-tt'),title2=phEl('span','ph-ttl',phTitle(item));title2.append(phPill(item));text.append(title2);
    const tomorrow=addDays(today,1);
    if(phGift(item))title2.prepend(giftIconNode('pk-gift'));
-   text.append(phEl('small','',phDueText(item,today)));
+   text.append(phEl('small','',phDueCall(item,today)));
    const rel=plakatRelatedLink(item,'ph-rel');if(rel)text.append(rel);
    row.append(ring,text);row.onclick=()=>plakatClick(item.key,'.edit-item');ov.append(row);
    if(!phGift(item)&&!completing.has(item.key)&&!String(item.key).startsWith('pending-')&&typeof moveDeadline==='function')ov.append(phQuickRow(item,today,row,title2));
@@ -5608,10 +5617,13 @@ function searchRow(item,tokens){
  const title=document.createElement('span');title.className='search-title';searchHighlight(title,item.title||'(nimetu)',tokens);
  const meta=document.createElement('span');meta.className='search-meta';
  const day=item.kind==='event'?item.date:item.deadline;
- const bits=[item.kind==='event'?'Üritus':item.kind==='invoice'?'Arve':'Ülesanne'];
+ // Plakatis ei korrata rühma pealkirja („Üritused”/„Ülesanded”) igal real; „Arve” jääb, sest eristab. Tühja otsingu loendil („Täna ja homme”) rühmi pole, seal liik jääb.
+ const plain=tokens.length&&document.documentElement&&document.documentElement.dataset&&document.documentElement.dataset.plakat==='1';
+ const bits=item.kind==='invoice'?['Arve']:plain?[]:[item.kind==='event'?'Üritus':'Ülesanne'];
  if(day)bits.push(shortDay(day)+(item.kind==='event'&&item.time?' '+item.time:''));
  if(item.person)bits.push(shortPerson(item.person));
  if(item.status==='Tehtud')bits.push('tehtud ✓');
+ if(!bits.length)bits.push('Tähtajata');
  meta.textContent=bits.join(' · ');row.append(title,meta);
  if(tokens.length&&!tokens.every(token=>searchNorm(item.title).includes(token))){
   const field=[item.location,item.notes].find(value=>value&&tokens.some(token=>searchNorm(value).includes(token)));
@@ -6204,7 +6216,7 @@ function pvSummary(card){
   if(start)parts.push(start+(end?'–'+end:''));
   const place=pvVal(card,'location');if(place)parts.push(place.split(',')[0]);
  }else if(kind==='invoice'||kind==='task'){
-  if(kind==='invoice'){const amount=pvVal(card,'amount');if(amount)parts.push(amount+' '+(pvVal(card,'currency')||'EUR'));}
+  if(kind==='invoice'){const amount=pvVal(card,'amount');if(amount)parts.push(plakatMoney(amount,pvVal(card,'currency')));}
   big=bigFrom(pvVal(card,'deadline'),'tähtaeg');if(!big)parts.push('tähtajata');
  }
  const person=pvPerson(card,false);
@@ -6673,7 +6685,7 @@ if(typeof initTileToggle==='function')initTileToggle();
 if(typeof initSwipeToggle==='function')initSwipeToggle();
 if(typeof initPlakatToggle==='function')initPlakatToggle();
 pereApplyStart();</script>
-<script>window.PERE_BUILD="5ccd3f4b9dec";
+<script>window.PERE_BUILD="4716e7a7727d";
 (function(){
  const LONG=10*60000;let hiddenAt=0,touched=0;
  ['pointerdown','keydown'].forEach(type=>document.addEventListener(type,()=>{touched=Date.now();},{capture:true,passive:true}));
