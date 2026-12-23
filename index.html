@@ -2152,6 +2152,13 @@ textarea::placeholder,input::placeholder{color:color-mix(in srgb,var(--muted) 88
 :root[data-plakat="1"] .view-nav #mailTab[aria-pressed="true"] #mailCount{display:none!important}
 /* Eelvaate kohal on pealkiri „Vaata üle ja täpsusta”; sama jutt olekureal jääb Plakatis ainult ekraanilugejale. */
 :root[data-plakat="1"] #status.st-ready{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;margin:-1px!important;padding:0!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important}
+/* E-kirjad: silt „E-kirjad … Gmail” kordas menüüd; harva vajalik valik on kirjade järel. */
+:root[data-plakat="1"] .pk-hero-mail .pk-hs{display:none}
+:root[data-plakat="1"] #mailView:not([hidden]){display:flex;flex-direction:column}
+:root[data-plakat="1"] #mailView>*{min-width:0}
+:root[data-plakat="1"] #mailView>.overview-filters{order:1;margin:10px 0 0;padding-top:14px;border-top:1.5px solid color-mix(in srgb,var(--pv-fg) 35%,transparent)}
+/* Jaluses jäävad ainult nupud (Logi välja, Teavitused, Vaade); limiidi täitumisest ütleb veateade. */
+:root[data-plakat="1"] .ft-limit{display:none}
 /* Inimesed (genereeritud work/people.json põhjal) */
 .saved-person.person-eia{background:linear-gradient(135deg,#fde047,#f59e0b);color:#422c00;box-shadow:0 3px 10px rgba(245,158,11,0.35)}
 .chip-eia{--chip:#f59e0b;--chip-bg:linear-gradient(135deg,#fde047,#f59e0b)}
@@ -2289,7 +2296,7 @@ body:after{content:'';position:absolute;top:0;left:0;right:0;height:180px;z-inde
 <div class="overview-grid"><section id="tasksSection" class="tasks-section collapsed" aria-label="Ülesannete loend"><h2><button id="tasksToggle" class="section-toggle" type="button" aria-expanded="false" aria-controls="savedTasks"><span>Ülesanded <span id="taskCount" class="count"></span></span><span id="taskUrgent" class="section-urgent" hidden></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2><div id="savedTasks"></div><label class="show-done"><input id="showDone" type="checkbox">Näita ka tehtud ülesandeid</label><div id="doneTasks"></div></section><section aria-label="Ürituste loend"><h2>Üritused <span id="eventCount" class="count"></span></h2><div id="savedEvents"></div></section></div>
 </section>
 <section id="mailView" hidden aria-label="Perepostkasti kirjad"><div class="overview-top"><h1>E-kirjad</h1><button id="refreshMail" class="icon-button" type="button" aria-label="Värskenda" title="Värskenda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></button></div><p class="saved-meta mail-intro" id="mailIntro"></p><div class="overview-filters"><label><input id="showProcessedMail" type="checkbox">Näita ka automaatselt töödeldud kirju</label></div><p id="mailStatus" class="status" role="status" aria-live="polite"></p><div id="mailCards"></div></section>
-<footer>Kuni 40 töötluskatset päevas · AI tulemus vajab ülevaatamist · <button type="button" class="logout-link" onclick="pereLogout()">Logi välja</button><span id="pushWrap" hidden> · <button type="button" class="logout-link" id="pushToggle"></button></span><span id="tileWrap"> · <button type="button" class="logout-link" id="tileToggle"></button></span><span id="swipeWrap"> · <button type="button" class="logout-link" id="swipeToggle"></button></span><span id="plakatWrap"> · <button type="button" class="logout-link" id="plakatToggle"></button></span><span id="diagWrap" hidden> · <button type="button" class="logout-link" onclick="pereDiag()">Veateave</button></span></footer><script>(function(){const KEY='pere-last-bad-response';function read(){try{return localStorage.getItem(KEY);}catch(_){return null;}}
+<footer><span class="ft-limit">Kuni 40 töötluskatset päevas · AI tulemus vajab ülevaatamist · </span><button type="button" class="logout-link" onclick="pereLogout()">Logi välja</button><span id="pushWrap" hidden> · <button type="button" class="logout-link" id="pushToggle"></button></span><span id="tileWrap"> · <button type="button" class="logout-link" id="tileToggle"></button></span><span id="swipeWrap"> · <button type="button" class="logout-link" id="swipeToggle"></button></span><span id="plakatWrap"> · <button type="button" class="logout-link" id="plakatToggle"></button></span><span id="diagWrap" hidden> · <button type="button" class="logout-link" onclick="pereDiag()">Veateave</button></span></footer><script>(function(){const KEY='pere-last-bad-response';function read(){try{return localStorage.getItem(KEY);}catch(_){return null;}}
  function sync(){const wrap=document.getElementById('diagWrap');if(wrap)wrap.hidden=!read();}
  window.pereDiag=async()=>{const raw=read();if(!raw)return;let text=raw;try{const d=JSON.parse(raw);text='Aeg: '+d.at+'\nToiming: '+d.action+'\nHTTP: '+d.status+(d.attempt?'\nKatse: '+d.attempt+'/3':'')+'\nKordus aitas: '+(d.recovered?'jah (tõrget ei olnud näha)':'ei / teadmata')+'\nVastus: '+d.text;}catch(_){}
   let copied=false;try{await navigator.clipboard.writeText(text);copied=true;}catch(_){}
@@ -4235,15 +4242,20 @@ function pkNavInit(){
 }
 pkNavInit();
 // === /TAGASINUPP ===
+// Menüünupust avatud leht algab Plakatis algusest (muidu jäi eelmise lehe kerimiskoht). Ainult nupuvajutus: kirja avamine ja eelvaade kerivad ise.
+let viewFromTop=false;
+function showTab(view){viewFromTop=$(view+'View').hidden;showView(view);}
 function showViewNow(view){
+ const fromTop=viewFromTop;viewFromTop=false;
  if(busy||loadingImages)return;
  {const v=$('inputView');if(v.classList&&typeof v.classList.remove==='function')v.classList.remove('quick-only');} // kalendri kiirlisamise "ainult eelvaade" (calendar.js) lõpeb igal vaatevahetusel
  $('inputView').hidden=view!=='input';$('overviewView').hidden=view!=='overview';$('mailView').hidden=view!=='mail';if(view==='overview'&&typeof phWxWake==='function')phWxWake($('plakatView'));
  ['input','overview','mail'].forEach(name=>$(name+'Tab').setAttribute('aria-pressed',String(view===name)));
  if(view==='overview')loadOverview();if(view==='mail')loadMail();
+ if(fromTop&&mailPlakat()&&typeof window.scrollTo==='function')window.scrollTo({top:0,left:0,behavior:'instant'});
 }
-$('inputTab').onclick=()=>showView('input');$('overviewTab').onclick=()=>showView('overview');
-$('mailTab').onclick=()=>showView('mail');$('refreshMail').onclick=()=>loadMail(true);
+$('inputTab').onclick=()=>showTab('input');$('overviewTab').onclick=()=>showTab('overview');
+$('mailTab').onclick=()=>showTab('mail');$('refreshMail').onclick=()=>loadMail(true);
 $('showProcessedMail').onchange=loadMail;
 let mailLoading=false;
 function mailStatus(message,error=false){$('mailStatus').textContent=message;$('mailStatus').classList.toggle('error',error);}
@@ -4299,6 +4311,14 @@ function mailAfterOverview(data){
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(Date.now()-mailBadgeAt>90000)loadMailBadge();refreshMailInBackground();}});
 // Kirjade kaardid. Sama loendit uuesti ei joonistata: pooleliolev valik kaardil jääb alles ja leht ei vilgu.
 let mailShown='';
+const mailPlakat=()=>!!(document.documentElement&&document.documentElement.dataset&&document.documentElement.dataset.plakat==='1');
+// Plakatis saatja nimi ja lühike kuupäev („Mari Tamm · 8. okt”); aadress ainult siis, kui nime pole.
+function mailFromLine(item){
+ const from=String(item.from||'');
+ if(!mailPlakat())return item.from+' · '+displayDate(item.date);
+ const name=from.replace(/<[^>]*>/g,'').replace(/["“”]/g,'').trim()||from.replace(/[<>]/g,'').trim();
+ return [name,shortDate(item.date)].filter(Boolean).join(' · ');
+}
 function renderMail(items){
   const processed=['Automaatselt lisatud','Juba olemas','Ebaoluline','Käsitsi lisatud'];
   const visible=items.filter(item=>$('showProcessedMail').checked||!processed.includes(item.status)),shown=JSON.stringify(visible);
@@ -4307,7 +4327,7 @@ function renderMail(items){
   visible.sort((a,b)=>(b.status==='Vajab ülevaatamist')-(a.status==='Vajab ülevaatamist'));
   visible.forEach(item=>{
    const card=document.createElement('article');card.className='saved-card mail-card'+(item.status==='Vajab ülevaatamist'?' needs-review':'');savedText(card,'h3',item.subject||'(Teemata kiri)');
-   savedText(card,'p',item.from+' · '+displayDate(item.date),'saved-meta');
+   {const line=mailFromLine(item),meta=savedText(card,'p',line,'saved-meta');if(meta&&line.indexOf(item.from)<0)meta.title=item.from;}
    if(item.status){const kind=item.status==='Vajab ülevaatamist'?'review':item.status==='Uus'?'new':item.status==='Töötlemisel'?'working':/viga/i.test(item.status)?'error':'done';const pill=savedText(card,'span',item.status==='Uus'?'Töötlemata':item.status,'mail-status mail-status-'+kind);if(card.prepend)card.prepend(pill);}
    if(item.note)savedText(card,'p',item.note,'saved-notes');
    if(item.warnings)savedText(card,'p',item.warnings,'error');
@@ -4348,7 +4368,7 @@ function loadMail(collect=false){
   mailLoading=false;$('refreshMail').disabled=false;$('refreshMail').setAttribute('aria-label','Värskenda');updateMailBadge(data.items);setAutoHealth(data.autoHealth);
   const visible=renderMail(data.items);
   const healthText=typeof autoHealthText==='function'?autoHealthText(data.autoHealth):'';
-  if(healthText)mailStatus(healthText,true);else mailStatus(data.refreshMessage||(data.limited?'Kuvatud on 500 uusimat kirja.':visible.length?'':'Kõik korras: ükski kiri ei vaja sind. Töödeldud kirju näed ülal oleva valikuga.'));
+  if(healthText)mailStatus(healthText,true);else mailStatus(data.refreshMessage||(data.limited?'Kuvatud on 500 uusimat kirja.':visible.length?'':'Kõik korras: ükski kiri ei vaja sind. Töödeldud kirju näed '+(mailPlakat()?'all':'ülal')+' oleva valikuga.'));
   if(collect)loadOverview();
  }).withFailureHandler(error=>{mailLoading=false;$('refreshMail').disabled=false;$('refreshMail').setAttribute('aria-label','Värskenda');mailStatus((error.message||'Kirjade laadimine ebaõnnestus.')+(mailShown?' Kuvatud on viimati laaditud kirjad.':''),true);});
  if(collect)runner.pereRefreshMail();else runner.pereListMail();
@@ -6693,7 +6713,7 @@ if(typeof initTileToggle==='function')initTileToggle();
 if(typeof initSwipeToggle==='function')initSwipeToggle();
 if(typeof initPlakatToggle==='function')initPlakatToggle();
 pereApplyStart();</script>
-<script>window.PERE_BUILD="7ac6345ebbc6";
+<script>window.PERE_BUILD="56f7f5628793";
 (function(){
  const LONG=10*60000;let hiddenAt=0,touched=0;
  ['pointerdown','keydown'].forEach(type=>document.addEventListener(type,()=>{touched=Date.now();},{capture:true,passive:true}));
