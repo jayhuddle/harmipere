@@ -1686,8 +1686,9 @@ textarea::placeholder,input::placeholder{color:color-mix(in srgb,var(--muted) 88
 /* avanemise liikumine (ainult esimesel joonistamisel) */
 @keyframes phSlam{from{scale:1.6;opacity:0;filter:blur(16px)}60%{scale:.96;opacity:1;filter:blur(0)}to{scale:1}}
 @keyframes phUp{from{translate:0 110%}to{translate:0 0}}
-@keyframes phFade{from{opacity:0;translate:0 12px}to{opacity:1;translate:0 0}}
-@keyframes phPop{from{opacity:0;scale:.4}to{opacity:1;scale:1}}
+/* Lõpus ei tohi olla opacity:1: animation-fill hoiaks vabad päevad (.free0) täistugevusena kuni järgmise joonistuseni ja need tuhmuksid alles sekundite pärast (Jüri 29.12). */
+@keyframes phFade{from{opacity:0;translate:0 12px}to{translate:0 0}}
+@keyframes phPop{from{opacity:0;scale:.4}to{scale:1}}
 @keyframes phPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}50%{box-shadow:0 0 0 5px rgba(255,255,255,.18)}}
 #plakatView .ph-go .ph-a .ph-sn{animation:phSlam .9s cubic-bezier(.2,.9,.2,1) both}
 #plakatView .ph-go .ph-a .ph-sm,#plakatView .ph-go .ph-a .ph-wx,#plakatView .ph-go .ph-a .ph-er,#plakatView .ph-go .ph-a .ph-hd{animation:phFade .6s .4s both}
@@ -6713,7 +6714,7 @@ if(typeof initTileToggle==='function')initTileToggle();
 if(typeof initSwipeToggle==='function')initSwipeToggle();
 if(typeof initPlakatToggle==='function')initPlakatToggle();
 pereApplyStart();</script>
-<script>window.PERE_BUILD="56f7f5628793";
+<script>window.PERE_BUILD="42b2de712faf";
 (function(){
  const LONG=10*60000;let hiddenAt=0,touched=0;
  ['pointerdown','keydown'].forEach(type=>document.addEventListener(type,()=>{touched=Date.now();},{capture:true,passive:true}));
