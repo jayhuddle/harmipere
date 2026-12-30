@@ -2189,6 +2189,37 @@ textarea::placeholder,input::placeholder{color:color-mix(in srgb,var(--muted) 88
 :root[data-plakat="1"] #mailView>.overview-filters{order:1;margin:10px 0 0;padding-top:14px;border-top:1.5px solid color-mix(in srgb,var(--pv-fg) 35%,transparent)}
 /* Jaluses jäävad ainult nupud (Logi välja, Teavitused, Vaade); limiidi täitumisest ütleb veateade. */
 :root[data-plakat="1"] .ft-limit{display:none}
+/* Ööd veel (plakat-wait.js): rida kuu slaabil (täpid paremale joondatud, oranž = päev ise) ja täisekraani plakat ürituse nädalapäeva värvis. */
+#plakatView .ph-wait{--w:var(--wl);position:absolute;left:16px;right:16px;bottom:calc(122px + env(safe-area-inset-bottom));display:block;min-height:0;margin:0;padding:9px 0 6px;border:0;border-top:1.5px solid color-mix(in srgb,currentColor 24%,transparent);border-radius:0;background:none;box-shadow:none;color:inherit;text-align:left;cursor:pointer}
+:root[data-scheme="dark"] #plakatView .ph-wait{--w:color-mix(in srgb,var(--wd) 78%,#fff)}
+#plakatView .ph-wait[hidden]{display:none}
+#plakatView .ph-row2-ms .ph-wait{bottom:30px}
+#plakatView .ph-wh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+#plakatView .ph-wh b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 13px/1.25 'Sora',sans-serif}
+#plakatView .ph-wn{flex:none;font:700 11px/1.2 'Space Mono',monospace;text-transform:uppercase}
+#plakatView .ph-wd{display:flex;justify-content:flex-end;gap:3px;margin-top:8px}
+#plakatView .ph-wait.bare .ph-wd{display:none}
+#plakatView .ph-wd i{flex:0 1 8px;aspect-ratio:1;border-radius:50%;background:var(--w)}
+#plakatView .ph-wd i.go{background:#ff6a2b}
+#plakatView .ph-wv{--ph-px:max(20px,calc((100vw - 560px)/2));background:var(--c);color:var(--on)}
+:root[data-scheme="dark"] #plakatView .ph-wv{background:color-mix(in srgb,var(--c) 15%,#0b0b14);color:#fff}
+#plakatView .ph-wnum{flex:none;font:800 min(66vw,32vh,300px)/.8 'Sora',sans-serif;letter-spacing:-.08em;margin:min(5vh,40px) 0 0 -.05em}
+#plakatView .ph-wnum.l{font-size:min(44vw,32vh,220px)}
+#plakatView .ph-wnum.t{font-size:min(26vw,150px);letter-spacing:-.07em;margin-top:min(12vh,100px)}
+:root[data-scheme="dark"] #plakatView .ph-wnum{color:color-mix(in srgb,var(--c) 78%,#fff)}
+#plakatView .ph-wu{flex:none;font:700 15px/1 'Sora',sans-serif;letter-spacing:5px;text-transform:uppercase;margin-top:26px}
+#plakatView .ph-wti{flex:none;font:800 clamp(26px,9vw,38px)/1.02 'Sora',sans-serif;letter-spacing:-.04em;margin-top:32px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;padding-bottom:.12em}
+#plakatView .ph-wda{flex:none;margin-top:10px}
+#plakatView .ph-wds{flex:none;display:flex;flex-wrap:wrap;gap:8px;max-width:314px;margin:28px 0 24px}
+#plakatView .ph-wds i{width:15px;height:15px;border-radius:50%;background:currentColor}
+#plakatView .ph-wds i.x{background:none;box-shadow:inset 0 0 0 2px color-mix(in srgb,currentColor 45%,transparent)}
+#plakatView .ph-wds i.go{background:var(--wt);box-shadow:0 0 0 2.5px currentColor}
+#plakatView .ph-wv .ph-back{background:#14130f;color:var(--c)}
+:root[data-scheme="dark"] #plakatView .ph-wv .ph-back{background:#f1eeff;color:#0b0b14}
+@media (max-height:700px){#plakatView .ph-wnum{margin-top:8px;font-size:min(50vw,25vh)}#plakatView .ph-wnum.l{font-size:min(40vw,25vh)}#plakatView .ph-wu{margin-top:18px}#plakatView .ph-wti{font-size:26px;margin-top:18px}#plakatView .ph-wds{margin:16px 0 20px}}
+.wait-switch{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:44px;margin-top:12px;cursor:pointer}
+.wait-switch b{display:block;font-weight:700}.wait-switch small{display:block;margin-top:2px;opacity:.75}
+.wait-switch input{flex:none;width:24px;height:24px;min-height:0;margin:0;accent-color:currentColor}
 /* Inimesed (genereeritud work/people.json põhjal) */
 .saved-person.person-eia{background:linear-gradient(135deg,#fde047,#f59e0b);color:#422c00;box-shadow:0 3px 10px rgba(245,158,11,0.35)}
 .chip-eia{--chip:#f59e0b;--chip-bg:linear-gradient(135deg,#fde047,#f59e0b)}
@@ -3094,7 +3125,7 @@ function plakatRow(item,kind,day,today,mini){
  // Seotud ürituse link (nagu klassikalises vaates): viib ürituse päeva plakatile.
  if(!mini&&kind!=='event'&&item.relatedEvent){const rel=plakatRelatedLink(item,'pk-rel');if(rel)body.append(rel);}
  // Märkused: sama lahtiklõpsatav "Märkused" nagu klassikalises vaates (lingid ja pildid sees); rea puudutus avab muutmise, märkuste puudutus ainult laiendab.
- const nl=String.fromCharCode(10),rest=(item.notes||'').split(nl).filter(line=>!/^Kaasa:/i.test(line.trim())).join(nl).trim(),shown=Object.assign({},item,{notes:rest});
+ const nl=String.fromCharCode(10),rest=(typeof waitStrip==='function'?waitStrip(item.notes):item.notes||'').split(nl).filter(line=>!/^Kaasa:/i.test(line.trim())).join(nl).trim(),shown=Object.assign({},item,{notes:rest});
  if(!mini&&plakatShortNote(shown)){const note=document.createElement('p');note.className='saved-notes';linkedNotes(note,rest);note.onclick=event=>{if(event.target.closest&&event.target.closest('a'))event.stopPropagation();};body.append(note);}
  else if(!mini&&(rest||(item.imageUrls&&item.imageUrls.length))){savedNotes(body,shown);plakatNotePreview(body,rest);const det=body.querySelector('details');if(det)det.onclick=event=>event.stopPropagation();const imgs=body.lastElementChild;if(imgs&&imgs.tagName==='P'&&!imgs.className)imgs.onclick=event=>event.stopPropagation();}
  row.append(time,body);
@@ -3644,7 +3675,11 @@ function phFitTasks(slab){
 // Kuu ploki täpid (Jüri 31.12): täidavad ploki laiuse ja on igas suunas ühtlase vahega; madalas plokis jääb vana suurus (glass-theme.css .ph-dt).
 function phFitDots(row2){
  const sd=row2&&row2.querySelector('.ph-sd'),dg=sd&&sd.querySelector('.ph-dg'),hint=sd&&sd.querySelector('.ph-hint');if(!dg||!hint||!dg.clientWidth)return;
- const col=dg.clientWidth/7,rows=Math.ceil(dg.children.length/7),room=hint.offsetTop-dg.offsetTop-10,step=Math.min(col*1.02,room/rows),size=Math.floor(Math.min(col*.74,step*.78)*2)/2;
+ const col=dg.clientWidth/7,rows=Math.ceil(dg.children.length/7),wait=sd.querySelector('.ph-wait');let room=hint.offsetTop-dg.offsetTop-10;
+ // „Ööd veel” rida täppide all: täppidega, kitsamas ainult rida, muidu peidus. Kuu täpid ei lähe selle pärast alla vana suuruse (17 px rida).
+ if(wait&&wait.dataset.on){const fits=()=>{const left=wait.offsetTop-dg.offsetTop-8;if(left<rows*17-6)return false;room=left;return true;};
+  wait.hidden=false;wait.classList.toggle('bare',!wait.dataset.dots);if(!fits()){wait.classList.add('bare');if(!fits())wait.hidden=true;}}
+ const step=Math.min(col*1.02,room/rows),size=Math.floor(Math.min(col*.74,step*.78)*2)/2;
  dg.classList.toggle('big',size>11);dg.style.setProperty('--dt',size+'px');dg.style.setProperty('--ds',step+'px');
 }
 // Päevaploki pikad pealkirjad kahele reale, kui all on ruumi (31.12); muidu üks rida ja „…”.
@@ -3955,7 +3990,7 @@ function plakatHome(view,pager,items,today){
  const row2=phEl('div','ph-row2'),tasks=phEl('section','ph-slab ph-sc'),monthSlab=phEl('section','ph-slab ph-sd');
  tasks.setAttribute('role','button');tasks.tabIndex=0;monthSlab.setAttribute('role','button');monthSlab.tabIndex=0;
  row2.append(tasks,monthSlab);
- let tov=phTasksPage(items,today,plakatHomeCloseTasks);
+ let tov=phTasksPage(items,today,plakatHomeCloseTasks),wov=phEl('div','ph-ov ph-wv');const waitRow=phEl('button','ph-wait');
  const mov=typeof phMonthPage==='function'?phMonthPage(items,today,plakatHomeCloseMonth):null;
  // Kuu alguse kaart (plakat-month-stats.js): 1.–7. päeval, kuni eelmise kuu kokkuvõte on vaadatud; muidu peidus.
  const mcard=mov&&typeof phMonthCard==='function'?phMonthCard(today,()=>plakatHomeOpenMonth(mov,pkMsAddMonths(today.slice(0,7),-1))):null;
@@ -3976,11 +4011,13 @@ function plakatHome(view,pager,items,today){
    grid.append(dot);
   }
   const hint=phEl('div','ph-hint');hint.append(phEl('span','','Ava kuu'),phEl('span','','›'));
-  monthSlab.append(mhd,phEl('div','ph-big',mName.charAt(0).toUpperCase()+mName.slice(1)),grid,hint);
+  waitRow.type='button';waitRow.hidden=true;waitRow.onclick=event=>{event.stopPropagation();plakatHomeOv='wait';wov.classList.add('open');if(typeof pkNav!=='undefined')pkNav.push('wait',plakatHomeCloseWait);};
+  waitRow.onkeydown=event=>event.stopPropagation();
+  monthSlab.append(mhd,phEl('div','ph-big',mName.charAt(0).toUpperCase()+mName.slice(1)),grid,waitRow,hint);
   monthSlab.onclick=()=>plakatHomeGoto(view,pager,pager.children.length-1,monthSlab);
   monthSlab.onkeydown=event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();monthSlab.onclick();}};
  }
- root.append(zone,week,row2,tov);if(mov)root.append(mov);
+ root.append(zone,week,row2,tov);if(mov)root.append(mov);root.append(wov);
  const paint=()=>{
   const n=tallinnNow(),info=phHome(items,today,n);
   const sel=plakatHomeSel&&plakatHomeSel!==info.day&&plakatHomeSel>=today&&plakatHomeSel<=addDays(today,6)?plakatHomeSel:'';
@@ -4027,6 +4064,10 @@ function plakatHome(view,pager,items,today){
   slabList.forEach(item=>{const r=phEl('div','ph-tr'+(item.deadline<today?' late':'')),tx=phEl('span','ph-ttx',phTitle(item));if(phGift(item))tx.prepend(giftIconNode('pk-gift'));r.append(tx,phEl('small','',phDueText(item,today)));tl.append(r);});
   if(!dated.length)tl.append(phEl('div','ph-tr',!open.length?'Kõik tehtud.':open.length>und?'Rohkem tähtajaga ülesandeid pole.':'Tähtajaga ülesandeid pole.'));
   tasks.append(tl);const th=phEl('div','ph-hint');th.append(phEl('span','',und?und+' tähtajata':'ava'),phEl('span','','›'));tasks.append(th);
+  // „Ööd veel” (plakat-wait.js): rida kuu slaabil ja selle täisleht; kui oodatavat enam pole, sulgub ka leht.
+  {const wait=typeof waitPick==='function'?waitPick(items,today):null;
+   if(wait||!waitRow.hidden){phWaitRow(waitRow,wait);const next=phWaitPage(wait,plakatHomeCloseWait);if(wait&&plakatHomeOv==='wait')next.classList.add('open','instant');wov.replaceWith(next);wov=next;}
+   if(!wait&&plakatHomeOv==='wait')plakatHomeCloseWait();}
   phFitTasks(tasks);
   // ülesannete leht uuesti (loendurid)
   const fresh=phTasksPage(items,today,plakatHomeCloseTasks);fresh.classList.toggle('open',plakatHomeOv==='tasks');
@@ -4053,6 +4094,75 @@ function plakatHome(view,pager,items,today){
 }
 if(typeof setInterval==='function')setInterval(()=>{try{const home=document.getElementById('pkHome')||document.querySelector('#plakatView .pk-home');if(home&&document.visibilityState==='visible'&&plakatHomePaint&&document.querySelector('#plakatView.week-open'))plakatHomePaint();}catch(_){}},30000);
 // === /ÜLEVAADE ===
+// === ÖÖD VEEL (Plakat, Jüri 31.12) === Üks üritus, mida pere ootab: kuu slaabil rida „Tenerife · 12 ööd”, viimased 12 ööd ka täppidena
+// (paremale joondatud: oranž sihtpäev püsib paigal, iga hommikuga kaob vasakult üks öö). Puudutus avab täisekraani plakati suure arvuga.
+// Valik on ürituse märkustes real „Loeme öid alates 31.12.2026” (sama mõlemas telefonis, serverit ei muudeta); äpis seda rida ei näidata.
+// Lüliti „Loe öid” on ürituse muutmise vormis (overview-cards.js). Uue valimisel võetakse eelmiselt märge maha; kui see ei õnnestu, loeb hilisem valik.
+const WAIT_RE=/^\s*Loeme öid alates (\d{1,2})\.(\d{1,2})\.(\d{4})\s*$/i,WAIT_DOTS=12;
+function waitSince(notes){for(const line of String(notes||'').split('\n')){const m=WAIT_RE.exec(line);if(m)return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');}return '';}
+function waitStrip(notes){const text=String(notes||'');return waitSince(text)?text.split('\n').filter(line=>!WAIT_RE.test(line)).join('\n').trim():text;}
+// Vormi märkused + lüliti → salvestatavad märkused. Muutmata jäänud vorm annab täpselt endise teksti (ei saada midagi).
+function waitNotes(old,text,on,today){
+ const since=waitSince(old);if(on===!!since&&text===waitStrip(old))return String(old||'');
+ if(!on)return text;
+ const d=since||today,line='Loeme öid alates '+(+d.slice(8,10))+'.'+(+d.slice(5,7))+'.'+d.slice(0,4);return text.trim()?text.trimEnd()+'\n'+line:line;
+}
+function waitPick(items,today){
+ const hit=items.map(item=>({item:item,since:item.kind==='event'&&item.date&&item.date>=today?waitSince(item.notes):''})).filter(entry=>entry.since)
+  .sort((a,b)=>b.since.localeCompare(a.since)||a.item.date.localeCompare(b.item.date))[0];
+ return hit?{item:hit.item,since:hit.since,nights:Math.round((Date.parse(hit.item.date+'T12:00:00Z')-Date.parse(today+'T12:00:00Z'))/86400000)}:null;
+}
+// Korraga oodatakse ühte: teistelt tulevastelt üritustelt märge maha.
+function waitOnly(item){
+ savedOverview.items.filter(other=>other!==item&&other.key!==item.key&&other.kind==='event'&&other.date>=savedOverview.today&&waitSince(other.notes)&&!String(other.key).startsWith('pending-')).forEach(other=>{
+  const changes={title:other.title,person:canonicalPerson(other.person||''),notes:waitStrip(other.notes),date:other.date,time:other.time||'',endTime:other.endTime||'',location:other.location||''};
+  if(editLater(other,changes))return;
+  google.script.run.withSuccessHandler(()=>{}).withFailureHandler(()=>{}).pereUpdateSaved({key:other.key,changes:changes});other.notes=changes.notes;
+ });
+}
+// Vormi lüliti: ainult tänasel ja tulevasel üritusel.
+function waitSwitch(draft){
+ const label=document.createElement('label'),input=document.createElement('input'),text=document.createElement('span'),name=document.createElement('b'),small=document.createElement('small');
+ label.className='wait-switch';input.type='checkbox';input.checked=!!draft.wait;input.dataset.key='wait';input.onchange=()=>{draft.wait=input.checked;};
+ name.textContent='Loe öid';small.textContent='„12 ööd veel” ülevaate kuu plokil';text.append(name,small);label.append(text,input);return label;
+}
+function waitCount(n){return n===0?'Täna!':n===1?'1 öö':n+' ööd';}
+// Värv = ürituse nädalapäev. Heledal taustal jäävad kollane ja helesinine kahvatuks ning laupäeva oranž oleks sama mis sihtpäev → tekstivärv.
+function waitColors(box,day){
+ const info=phDay(day),sat=plakatDow(day)===6;box.style.setProperty('--c',info.color);box.style.setProperty('--on',info.on);
+ box.style.setProperty('--wl',info.dark||sat?'currentColor':info.color);box.style.setProperty('--wd',sat?'currentColor':info.color);box.style.setProperty('--wt',sat?'#14130f':'#ff6a2b');
+}
+// Kuu slaabi rida. Mahutamine (täpid → ainult rida → peidus) on phFitDots-is, plakat-home.js.
+function phWaitRow(row,wait){
+ row.dataset.on=wait?'1':'';row.hidden=!wait;row.replaceChildren();if(!wait)return;
+ const n=wait.nights,head=phEl('span','ph-wh');waitColors(row,wait.item.date);
+ row.setAttribute('aria-label',wait.item.title+': '+(n?waitCount(n)+' veel':'täna'));
+ head.append(phEl('b','',wait.item.title),phEl('span','ph-wn',waitCount(n)));row.append(head);
+ row.dataset.dots=n<=WAIT_DOTS?'1':'';
+ if(n<=WAIT_DOTS){const dots=phEl('span','ph-wd');for(let k=0;k<=n;k++)dots.append(phEl('i',k===n?'go':''));row.append(dots);}
+}
+function phWaitPage(wait,close){
+ const ov=phEl('div','ph-ov ph-wv');if(!wait)return ov;
+ const n=wait.nights,item=wait.item,num=String(n);ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Ööd veel');waitColors(ov,item.date);
+ const bar=phEl('div','ph-ovt');bar.append(phEl('span','ph-mono','Ootame'));ov.append(bar);
+ ov.append(phEl('div','ph-wnum'+(n?num.length>2?' l':'':' t'),n?num:'TÄNA!'));
+ if(n)ov.append(phEl('div','ph-wu',n===1?'öö veel':'ööd veel'));
+ ov.append(phEl('div','ph-wti',item.title));
+ const day=new Intl.DateTimeFormat('et-EE',{day:'numeric',month:'long',year:'numeric'}).format(new Date(item.date+'T12:00:00'));
+ ov.append(phEl('div','ph-mono ph-wda',phDay(item.date).name+' · '+day+(item.time?' · '+item.time:'')));
+ // Kõik ööd valimisest alates: möödunud tühjad, ees olevad täis, viimane on päev ise. Väga pikal ootamisel (üle 60) täppe pole.
+ const past=Math.max(0,phDaysBetween(wait.since,item.date)-n);
+ if(n<=60){const dots=phEl('div','ph-wds');for(let k=Math.min(past,60-n);k>0;k--)dots.append(phEl('i','x'));for(let k=0;k<n;k++)dots.append(phEl('i'));dots.append(phEl('i','go'));ov.append(dots);}
+ const back=phEl('button','ph-back');back.type='button';back.setAttribute('aria-label','Tagasi ülevaatesse');back.title='Tagasi ülevaatesse';
+ back.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+ back.onclick=event=>{event.stopPropagation();close();};ov.append(back);
+ return ov;
+}
+function plakatHomeCloseWait(){
+ plakatHomeOv='';const open=document.querySelector('#plakatView .ph-wv');if(open)open.classList.remove('open');
+ if(typeof pkNav!=='undefined')pkNav.drop('wait');
+}
+// === /ÖÖD VEEL ===
 // === KUU KOKKUVÕTE (Plakat, 18.12) === Kuu statistika ülevaate andmetest (põhitabelis on viimased 12 kuud, vt PereArchive.gs), ilma serverita.
 // Read: üritused, sünnipäevad (ilma nimedeta), õhtud kodust väljas (+ nädalavahetuse päevad plaaniga), tehtud ülesanded; igal real võrdlus
 // eelmise kuuga ja kuni 12 kuu tulbad. All tihedaim nädal ja vahetatav fun fact. Leht avaneb kuu slaabi „Kokkuvõte” nupust (alati, ka jooksev kuu);
@@ -4497,7 +4607,7 @@ function linkedNotes(parent,text){
  let start=0;noteLinks(text).forEach(({url,index})=>{parent.append(document.createTextNode(text.slice(start,index)),noteAnchor(url));start=index+url.length;});
  parent.append(document.createTextNode(text.slice(start)));
 }
-function savedNotes(card,item){const hasNotes=!!item.notes,hasFiles=!!(item.imageUrls&&item.imageUrls.length);if(!hasNotes&&!hasFiles)return;const details=document.createElement('details');savedText(details,'summary','Märkused');if(hasNotes){const notes=document.createElement('p');notes.className='saved-notes';linkedNotes(notes,item.notes);details.append(notes);}if(hasFiles){const links=document.createElement('p');savedImages(links,item.imageUrls);details.append(links);}card.append(details);}
+function savedNotes(card,item){const hasNotes=!!waitStrip(item.notes),hasFiles=!!(item.imageUrls&&item.imageUrls.length);if(!hasNotes&&!hasFiles)return;const details=document.createElement('details');savedText(details,'summary','Märkused');if(hasNotes){const notes=document.createElement('p');notes.className='saved-notes';linkedNotes(notes,waitStrip(item.notes));details.append(notes);}if(hasFiles){const links=document.createElement('p');savedImages(links,item.imageUrls);details.append(links);}card.append(details);}
 let activeCancelMenu=null;
 document.addEventListener('click',event=>{if(activeCancelMenu&&!activeCancelMenu.control.contains(event.target))activeCancelMenu.close();});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&activeCancelMenu){event.preventDefault();activeCancelMenu.close(true);}});
@@ -4615,7 +4725,7 @@ const pencilIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 function editButton(item){
  const button=document.createElement('button');button.type='button';button.className='edit-item';button.title='Muuda';button.setAttribute('aria-label','Muuda: '+item.title);button.innerHTML=pencilIcon;
  button.onclick=()=>{overviewEditing={key:item.key,error:'',draft:{title:item.title,person:canonicalPerson(item.person),date:item.date||'',time:item.time||'',
-  end_time:item.endTime||'',location:item.location||'',deadline:item.deadline||'',notes:item.notes||'',end_date:item.endDate||item.date||'',amount:String(item.amount||'').replace('.',',')}};renderOverview();};
+  end_time:item.endTime||'',location:item.location||'',deadline:item.deadline||'',notes:waitStrip(item.notes),wait:!!waitSince(item.notes),end_date:item.endDate||item.date||'',amount:String(item.amount||'').replace('.',',')}};renderOverview();};
  return button;
 }
 function editorCard(item,card){
@@ -4634,6 +4744,7 @@ function editorCard(item,card){
  else row(field(draft,'person','Kelle kohta?','text',-1),field(draft,'deadline','Tähtaeg','date'));
  if(isInvoice){const sum=field(draft,'amount','Summa'+(item.currency&&item.currency!=='EUR'?' ('+item.currency+')':' (€)'));sum.querySelector('input').inputMode='decimal';card.append(sum);}
  card.append(field(draft,'notes','Märkused','textarea'));
+ if(isEvent&&(item.endDate||item.date)>=savedOverview.today)card.append(waitSwitch(draft));
  if(edit.error)savedText(card,'p',edit.error,'status error');
  const actions=document.createElement('div'),buttons=[];actions.className='actions edit-actions';
  const make=(text,className,onclick)=>{const button=document.createElement('button');button.type='button';button.textContent=text;if(className)button.className=className;button.onclick=onclick;buttons.push(button);actions.append(button);return button;};
@@ -4644,13 +4755,13 @@ function editorCard(item,card){
   if(isEvent){if(!draft.date)return fail('Lisa kuupäev.');if(!!draft.time!==!!draft.end_time)return fail('Lisa nii algus- kui lõppaeg või jäta mõlemad tühjaks (kogupäevane).');
    const last=hasEnd&&draft.end_date||draft.date;if(last<draft.date)return fail('Lõpp ei saa olla enne algust.');
    if(draft.time&&last+draft.end_time<=draft.date+draft.time)return fail('Lõppaeg peab olema algusest hilisem.');}
-  const changes={title:draft.title.trim(),person:draft.person.trim(),notes:draft.notes};
+  const changes={title:draft.title.trim(),person:draft.person.trim(),notes:isEvent?waitNotes(item.notes,draft.notes,!!draft.wait,savedOverview.today):draft.notes},waitNew=isEvent&&draft.wait&&!waitSince(item.notes);
   if(isEvent)Object.assign(changes,{date:draft.date,time:draft.time,endTime:draft.end_time,location:draft.location});else changes.deadline=draft.deadline;
   if(hasEnd&&(draft.date!==item.date||(draft.end_date||draft.date)!==(item.endDate||item.date)))changes.endDate=draft.end_date&&draft.end_date>draft.date?draft.end_date:'';
   if(isInvoice){const sum=draft.amount.trim().replace(',','.');if(sum&&!/^\d+(\.\d{1,2})?$/.test(sum))return fail('Sisesta arve summa numbrina.');if(Number(sum)!==Number(item.amount||0)||!sum!==!item.amount)changes.amount=sum;}
-  if(editLater(item,changes)){overviewEditing=null;renderOverview();overviewStatus('Muudetud ✓');return;}
+  if(editLater(item,changes)){if(waitNew)waitOnly(item);overviewEditing=null;renderOverview();overviewStatus('Muudetud ✓');return;}
   buttons.forEach(button=>button.disabled=true);
-  google.script.run.withSuccessHandler(response=>{Object.assign(item,response.item);overviewEditing=null;renderOverview();overviewStatus('Muudatus salvestatud.');overviewNotice='Muudatus salvestatud.';loadOverview();})
+  google.script.run.withSuccessHandler(response=>{Object.assign(item,response.item);if(waitNew)waitOnly(item);overviewEditing=null;renderOverview();overviewStatus('Muudatus salvestatud.');overviewNotice='Muudatus salvestatud.';loadOverview();})
    .withFailureHandler(error=>fail(error.message||'Muutmine ebaõnnestus.')).pereUpdateSaved({key:item.key,changes});
  };
  make('Salvesta','primary',submit);
@@ -5590,7 +5701,7 @@ function renderCalendar(){
    if(item.kind==='event'){
     savedLocation(card,item.location,item.time?item.time+(item.endTime?'–'+item.endTime:''):'kogu päev');
     if(conflicts.has(item.key))savedText(card,'p','Kattub: '+conflicts.get(item.key).join('; '),'saved-conflict');
-    if(past&&item.notes)savedText(card,'p',item.notes.length>200?item.notes.slice(0,200)+'…':item.notes,'saved-meta');
+    const notes=waitStrip(item.notes);if(past&&notes)savedText(card,'p',notes.length>200?notes.slice(0,200)+'…':notes,'saved-meta');
    }else savedText(card,'p','Tähtaeg'+(item.deadline<today?' · üle tähtaja':item.deadline===today?' · täna':''),'saved-deadline'+(item.deadline<today?' overdue':item.deadline===today?' today':''));
    if(!past){card.onclick=()=>focusItemKey(item.key);
     card.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();focusItemKey(item.key);}});}
@@ -5717,7 +5828,7 @@ let searchOpen=false;
 const SEARCH_FROM='äõöüšžåáàâéèêíìóòôúùñç',SEARCH_TO='aoouszaaaaeeeiiooouunc';
 function searchNorm(text){let out='';for(const ch of String(text||'').toLowerCase()){const i=SEARCH_FROM.indexOf(ch);out+=i>=0?SEARCH_TO[i]:ch;}return out;}
 function searchTokens(query){return searchNorm(query).split(' ').filter(Boolean);}
-function searchHay(item){return searchNorm([item.title,item.person,item.person?shortPerson(item.person):'',item.location,item.notes].join(' · '));}
+function searchHay(item){return searchNorm([item.title,item.person,item.person?shortPerson(item.person):'',item.location,waitStrip(item.notes)].join(' · '));}
 function searchHighlight(parent,text,tokens){
  const norm=searchNorm(text),marks=[];
  tokens.forEach(token=>{let from=0,at;while((at=norm.indexOf(token,from))>=0){marks.push([at,at+token.length]);from=at+token.length;}});
@@ -5741,7 +5852,7 @@ function searchRow(item,tokens){
  if(!bits.length)bits.push('Tähtajata');
  meta.textContent=bits.join(' · ');row.append(title,meta);
  if(tokens.length&&!tokens.every(token=>searchNorm(item.title).includes(token))){
-  const field=[item.location,item.notes].find(value=>value&&tokens.some(token=>searchNorm(value).includes(token)));
+  const field=[item.location,waitStrip(item.notes)].find(value=>value&&tokens.some(token=>searchNorm(value).includes(token)));
   if(field){const hit=document.createElement('span');hit.className='search-hit';searchHighlight(hit,field.length>90?field.slice(0,90)+'…':field,tokens);row.append(hit);}
  }
  row.onclick=()=>{closeSearch();if(calIsPastEvent(item))openCalendarAt(item.date);else revealItem(item.key);};
@@ -6488,8 +6599,8 @@ function matchChanges(item,existing){
  }else add('deadline','deadline','Tähtaeg',existing.deadline,item.deadline,day);
  // Märkused: uued asendavad vanad (uus teade on värskem), aga vanadest jäävad alles lingid (nt Google Mapsi), mida uues pole.
  const fresh=String(item.notes||'').trim();
- if(fresh&&!same(fresh,existing.notes)){
-  const kept=String(existing.notes||'').split('\n').map(line=>line.trim()).filter(line=>/^https?:\/\//.test(line)&&!fresh.includes(line));
+ if(fresh&&!same(fresh,waitStrip(existing.notes))){
+  const kept=String(existing.notes||'').split('\n').map(line=>line.trim()).filter(line=>(/^https?:\/\//.test(line)||waitSince(line))&&!fresh.includes(line));
   payload.notes=[fresh].concat(kept).join('\n');lines.push('Märkused: uuendatud');
  }
  return {count:lines.length,payload:payload,lines:lines};
@@ -6805,7 +6916,7 @@ if(typeof initTileToggle==='function')initTileToggle();
 if(typeof initSwipeToggle==='function')initSwipeToggle();
 if(typeof initPlakatToggle==='function')initPlakatToggle();
 pereApplyStart();</script>
-<script>window.PERE_BUILD="33dfc8a97ae1";
+<script>window.PERE_BUILD="e1cae752c1e3";
 (function(){
  const LONG=10*60000;let hiddenAt=0,touched=0;
  ['pointerdown','keydown'].forEach(type=>document.addEventListener(type,()=>{touched=Date.now();},{capture:true,passive:true}));
