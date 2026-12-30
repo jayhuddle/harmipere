@@ -1,6 +1,7 @@
 // Ainult äpi enda failid. Leht ja config.js: kohe telefoni koopiast, uuendus taustal (22.12, kehva leviga ei jää avamine ootama);
-// ikoonid ja manifest: võrk eelkõige, vahemälu varuks. API, fondid ja Google'i login lähevad otse võrku.
-const CACHE='pere-shell-v3',FILES=['index.html','config.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png'];
+// ikoonid ja manifest: võrk eelkõige, vahemälu varuks. fondid: telefoni koopiast (failid ei muutu). API ja Google'i login lähevad otse võrku.
+const CACHE='pere-shell-v3',FILES=['index.html','config.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png',
+ 'fonts/outfit-latin-ext.woff2','fonts/outfit-latin.woff2','fonts/righteous-latin-ext.woff2','fonts/righteous-latin.woff2','fonts/sora-latin-ext.woff2','fonts/sora-latin.woff2','fonts/space-mono-400-latin-ext.woff2','fonts/space-mono-400-latin.woff2','fonts/space-mono-700-latin-ext.woff2','fonts/space-mono-700-latin.woff2'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES.map(file=>new Request(file,{cache:'reload'})))).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE&&key!=='pere-share'&&key!=='pere-prefs'&&key!=='pere-outbox').map(key=>caches.delete(key)))).then(()=>self.clients.claim()));});
 // Äpi push (FCM data-only sõnum {title, body, url, tag}): kuva teade; koputus avab äpi.
@@ -52,6 +53,10 @@ self.addEventListener('fetch',event=>{
   if(key==='index.html'&&request.mode!=='navigate'){event.respondWith(fresh.catch(()=>caches.match(key)).then(response=>response||Response.error()));return;}
   event.waitUntil(fresh.catch(()=>{}));
   event.respondWith(caches.open(CACHE).then(cache=>cache.match(key)).then(hit=>hit||fresh).catch(()=>Response.error()));
+  return;
+ }
+ if(url.pathname.includes('/fonts/')&&file.endsWith('.woff2')){
+  event.respondWith(caches.match(request,{ignoreVary:true}).then(hit=>hit||fetch(request).then(response=>{if(response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(request,copy));}return response;})));
   return;
  }
  // cache:'no-cache' sunnib serverist üle küsima (GitHub Pages lubab muidu 10 min vana koopiat).

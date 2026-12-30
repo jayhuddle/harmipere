@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client https://www.gstatic.com/firebasejs/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://accounts.google.com/gsi/ https://firebaseinstallations.googleapis.com https://fcmregistrations.googleapis.com https://fcm.googleapis.com https://api.open-meteo.com https://geocoding-api.open-meteo.com; frame-src https://accounts.google.com/gsi/; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client https://www.gstatic.com/firebasejs/; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; font-src 'self'; img-src 'self' data: blob: https:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://accounts.google.com/gsi/ https://firebaseinstallations.googleapis.com https://fcmregistrations.googleapis.com https://fcm.googleapis.com https://api.open-meteo.com https://geocoding-api.open-meteo.com; frame-src https://accounts.google.com/gsi/; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#e4e1fb" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#13122a" media="(prefers-color-scheme: dark)">
@@ -62,9 +62,31 @@
 .pdf-thumb{height:80px;display:flex;align-items:center;justify-content:center;background:#ecefe6;color:#47634f;border:1px solid #cbd6c9;border-radius:8px;font-weight:750;font-size:23px}
 .image-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.image-actions button{min-height:44px;display:inline-flex;align-items:center;gap:8px}.image-actions svg{width:20px;height:20px}
 </style>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Righteous&family=Sora:wght@300;400;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/sora-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:'Outfit';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/outfit-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Outfit';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/outfit-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Outfit';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/outfit-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Outfit';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/outfit-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Outfit';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/outfit-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Outfit';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/outfit-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Righteous';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/righteous-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Righteous';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/righteous-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Sora';font-style:normal;font-weight:300;font-display:swap;src:url(fonts/sora-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Sora';font-style:normal;font-weight:300;font-display:swap;src:url(fonts/sora-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Sora';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/sora-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Sora';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/sora-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Sora';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/sora-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Sora';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/sora-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Sora';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/sora-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Sora';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/sora-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Sora';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/sora-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Sora';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/sora-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Space Mono';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/space-mono-400-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Space Mono';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/space-mono-400-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Space Mono';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/space-mono-700-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Space Mono';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/space-mono-700-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+</style>
 <script>try{if(localStorage.getItem("pere-plakat2")==="1"&&!document.documentElement.dataset.plakat)document.documentElement.dataset.plakat="1";}catch(e){}</script>
 <style>
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
@@ -1608,6 +1630,7 @@ textarea::placeholder,input::placeholder{color:color-mix(in srgb,var(--muted) 88
 #plakatView .ph-r1{display:flex;align-items:baseline;gap:9px;white-space:nowrap;overflow:hidden}
 #plakatView .ph-er time{font:700 10px/1.2 'Space Mono',monospace;width:50px;flex:none;text-transform:uppercase}
 #plakatView .ph-tx{overflow:hidden;text-overflow:ellipsis;min-width:0}
+#plakatView .ph-er.two .ph-tx{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal}
 #plakatView .ph-r1>.ph-pp{flex:none;margin:-2px 0 -2px -3px}
 /* Fookusploki ülesande ring (plakat-home.js phRowNode): väike ring paremas servas, puutealal 34 px; linnuke lehe värvi. */
 #plakatView .ph-r1:has(.ph-er-ring,.ph-pp){overflow:visible}
@@ -1620,7 +1643,7 @@ textarea::placeholder,input::placeholder{color:color-mix(in srgb,var(--muted) 88
 #plakatView .ph-er.past{opacity:.45}
 #plakatView .ph-er.hi{background:rgba(255,255,255,.26);border-radius:14px;padding:7px 10px 8px;margin:3px -10px;border-top-color:transparent;animation:phPulse 2.6s 1.4s infinite}
 #plakatView [data-ink="dark"] .ph-er.hi{background:rgba(20,19,15,.12)}
-#plakatView .ph-r2{display:flex;align-items:center;gap:10px;margin-top:6px;font:700 9px/1 'Space Mono',monospace;letter-spacing:.6px;text-transform:uppercase}
+#plakatView .ph-r2{display:flex;align-items:center;gap:10px;margin-top:6px;font:700 11px/1 'Space Mono',monospace;letter-spacing:.2px;text-transform:uppercase}
 #plakatView .ph-r2 span:first-child{flex:none}
 #plakatView .ph-r3{margin-top:6px;font:700 12.5px/1.35 'Sora',sans-serif}
 #plakatView .ph-pb{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.4);overflow:hidden}
@@ -1634,7 +1657,7 @@ textarea::placeholder,input::placeholder{color:color-mix(in srgb,var(--muted) 88
 #plakatView .ph-slab{position:relative;border-radius:26px 26px 0 0;margin-top:-24px;box-shadow:0 -10px 24px rgba(0,0,0,.2);padding:12px var(--ph-px) 0;flex:none}
 #plakatView .ph-sb{height:130px;z-index:3;background:var(--ph-wb);color:var(--ph-ink);transition:background .45s}
 #plakatView .ph-bd{font:700 10px/1 'Sora',sans-serif;letter-spacing:.3px;background:currentColor;padding:4px 8px;border-radius:99px;white-space:nowrap}
-#plakatView .ph-sb .ph-bd span{color:var(--ph-wb)}#plakatView .ph-sc .ph-bd span{color:var(--ph-tb)}#plakatView .ph-sd .ph-bd span{color:var(--ph-kb)}
+#plakatView .ph-sb .ph-bd{background:none;padding:0;opacity:.7}#plakatView .ph-sc .ph-bd span{color:var(--ph-tb)}#plakatView .ph-sd .ph-bd span{color:var(--ph-kb)}
 #plakatView .ph-paper{background:var(--ph-pb);border-radius:18px;padding:6px;margin-top:6px;color:var(--ph-ink);transition:background .45s}
 #plakatView .ph-chips{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 #plakatView .ph-ch{border:0;background:color-mix(in srgb,var(--ph-ink) 7%,transparent);color:var(--ph-ink);border-radius:11px;padding:6px 0 5px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font-family:'Sora',sans-serif;transition:background .3s,color .3s;min-height:0;box-shadow:none}
@@ -1652,19 +1675,22 @@ textarea::placeholder,input::placeholder{color:color-mix(in srgb,var(--muted) 88
 #plakatView .ph-row2 .ph-slab{margin-top:0;height:100%;padding:12px 16px calc(100px + env(safe-area-inset-bottom));overflow:hidden;cursor:pointer}
 #plakatView .ph-sc{background:var(--ph-tb);color:var(--ph-ink);transition:background .45s}
 #plakatView .ph-sd{background:var(--ph-kb);color:var(--ph-ink);transition:background .45s}
-#plakatView .ph-hint{position:absolute;left:16px;right:16px;bottom:calc(104px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;font:700 9.5px/1 'Space Mono',monospace;letter-spacing:.5px;text-transform:uppercase;opacity:.7}
+#plakatView .ph-hint{position:absolute;left:16px;right:16px;bottom:calc(104px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;font:700 11px/1 'Space Mono',monospace;letter-spacing:0;text-transform:uppercase;opacity:.7}
 #plakatView .ph-trs{margin-top:6px}
 #plakatView .ph-tr{padding:6px 0;border-top:1.5px solid color-mix(in srgb,currentColor 24%,transparent);font:600 12px/1.25 'Sora',sans-serif}
 #plakatView .ph-ttx{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-#plakatView .ph-tr small{display:block;font:700 9px/1.2 'Space Mono',monospace;letter-spacing:.3px;text-transform:uppercase;opacity:.7;margin-top:3px}
+#plakatView .ph-tr small{display:block;text-wrap:balance;font:700 11px/1.2 'Space Mono',monospace;letter-spacing:-.2px;text-transform:uppercase;opacity:.7;margin-top:3px}
 #plakatView .ph-tr.late small{opacity:1;text-decoration:underline;text-underline-offset:2px}
 #plakatView .ph-big{font:800 25px/1 'Sora',sans-serif;letter-spacing:-.04em;margin:6px 0 0}
 #plakatView .ph-dg{display:grid;grid-template-columns:repeat(7,1fr);gap:6px 0;justify-items:center;margin-top:10px}
 #plakatView .ph-dt{width:11px;height:11px;border-radius:50%;background:color-mix(in srgb,currentColor 16%,transparent)}
 #plakatView .ph-dt.o{visibility:hidden}
+#plakatView .ph-dg.big{gap:0;grid-auto-rows:var(--ds);align-items:center}
+#plakatView .ph-dg.big .ph-dt{width:var(--dt);height:var(--dt)}
 #plakatView .ph-dt.ev{box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.22);background:#ccc}
 #plakatView .ph-dt.pk-eia{background:#ffd24a}#plakatView .ph-dt.pk-otto{background:#8cc7ff}#plakatView .ph-dt.pk-elle{background:#ffb0d6}#plakatView .ph-dt.pk-pere{background:#cdb8ff}
 #plakatView .ph-dt.td{background:#ff6a2b;width:15px;height:15px;margin:-2px 0;box-shadow:0 0 0 2.5px color-mix(in srgb,#ff6a2b 35%,transparent)}
+#plakatView .ph-dg.big .ph-dt.td{width:calc(var(--dt) + 2px);height:calc(var(--dt) + 2px);margin:-1px}
 /* täisleht: ülesanded */
 #plakatView .ph-ov{inset:0;z-index:15;translate:0 102%;transition:translate .55s cubic-bezier(.2,.9,.2,1);padding:calc(16px + env(safe-area-inset-top)) var(--ph-px) calc(100px + env(safe-area-inset-bottom));display:flex;flex-direction:column;overflow-y:auto;border-radius:26px 26px 0 0;background:var(--ph-tb);color:var(--ph-ink)}
 #plakatView .ph-ov.open{translate:0 0}
@@ -1970,7 +1996,7 @@ textarea::placeholder,input::placeholder{color:color-mix(in srgb,var(--muted) 88
 #plakatView .pk-month .pk-c.hol b,#plakatView .pk-month .pk-leg .pk-lh{color:var(--hol)}
 
 /* Plakat, Ülevaate Ülesanded plokk: "+N veel" rida viimase ülesande all (plakat-home.js phFitTasks). Jüri 23.11. */
-#plakatView .ph-more{padding:7px 0 0;border-top:1.5px solid color-mix(in srgb,currentColor 24%,transparent);font:700 9.5px/1 'Space Mono',monospace;letter-spacing:.5px;text-transform:uppercase;opacity:.7}
+#plakatView .ph-more{padding:7px 0 0;border-top:1.5px solid color-mix(in srgb,currentColor 24%,transparent);font:700 11px/1 'Space Mono',monospace;letter-spacing:0;text-transform:uppercase;opacity:.7}
 #plakatView .ph-more[hidden]{display:none}
 
 /* Plakat, Sisesta ja E-kirjad: päis ("HÄRMIPERE" + teemanupp) ja koos sellega kogu lehe sisu 5 px kõrgemale, nii et silt ja teemanupp on samal
@@ -2320,7 +2346,7 @@ body:after{content:'';position:absolute;top:0;left:0;right:0;height:180px;z-inde
  try{session=localStorage.getItem(KEY);}catch(_){}
  function saveSession(value){session=value;try{value?localStorage.setItem(KEY,value):localStorage.removeItem(KEY);}catch(_){}}
  // Rippuma jäänud ühendus (kehv levi) katkestatakse, et see ei blokeeriks järjekorda; AI töötlust see ei puuduta.
- function timeLimit(action){return /^pere(SaveOne|SaveBundle|UpdateSaved)$/.test(action)?90000:/^pere(List|Profile|SetTaskDone|MailMarkDone)/.test(action)?45000:0;}
+ function timeLimit(action){return /^pere(SaveOne|SaveBundle|UpdateSaved)$/.test(action)?90000:/^pere(List|Profile|SetTaskDone|MailMarkDone|CancelEvent|RemoveTask)/.test(action)?45000:0;}
  async function send(action,arg,retry=true,attempt=1){
   if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(config.api||''))throw new Error('Äpi ühendus pole seadistatud (config.js).');
   let response;
@@ -2351,7 +2377,7 @@ body:after{content:'';position:absolute;top:0;left:0;right:0;height:180px;z-inde
  }
  // Ilma ühenduseta "märgi tehtuks / ava uuesti": märge jääb seadmesse ootele (sama ülesande kohta ainult viimane) ja saadetakse,
  // kui ühendus taastub (online-sündmus, äpi avamine, enne iga lugemispäringut). Toiming seab oleku, nii et kordamine on ohutu.
- const OUTBOX='pere-outbox',QUEUEABLE={pereSetTaskDone:true,pereMailMarkDone:true},QUEUE_ON_ANY={pereMailMarkDone:true};
+ const OUTBOX='pere-outbox',QUEUEABLE={pereSetTaskDone:true,pereMailMarkDone:true,pereRemoveTask:true,pereCancelEvent:true},REMOVES=/^pere(CancelEvent|RemoveTask)$/,QUEUE_ON_ANY={pereMailMarkDone:true};
  function outbox(){try{const list=JSON.parse(localStorage.getItem(OUTBOX)||'[]');return Array.isArray(list)?list:[];}catch(_){return [];}}
  function saveOutbox(list){try{list.length?localStorage.setItem(OUTBOX,JSON.stringify(list)):localStorage.removeItem(OUTBOX);}catch(_){}}
  function queueOffline(action,arg){
@@ -2359,6 +2385,8 @@ body:after{content:'';position:absolute;top:0;left:0;right:0;height:180px;z-inde
   list.push({id:Date.now()+'-'+Math.random().toString(36).slice(2,8),action,arg});
   // Kuni 50 märget; salvestamata kirjeid (job.save) ei visata kunagi välja.
   const extra=list.filter(job=>!job.save).slice(0,-50);saveOutbox(list.filter(job=>!extra.includes(job)));
+  // Kustutamine/tühistamine (31.12): server teeb seda korduvalt ohutult; seni peidab leht kirje ise (perePendingRemovals).
+  if(REMOVES.test(action))return {key:arg.key,status:'Tühistatud',queued:true};
   return action==='pereMailMarkDone'?{id:arg&&arg.id,status:'Käsitsi lisatud',queued:true}:{status:arg&&arg.done?'Tehtud':'Avatud',queued:true};
  }
  // Uued kirjed (22.12): pereSaveLater paneb kirje enne kinnitust telefoni järjekorda (pildid Cache API-sse, localStorage on neile väike) ja saadab taustal.
@@ -2430,6 +2458,8 @@ body:after{content:'';position:absolute;top:0;left:0;right:0;height:180px;z-inde
       else if(!error.auth)retryLater(); // „tehtud” märge jääb ootele ka siis, kui server oli korraks hõivatud
       break;
      }
+     // Server keeldus kustutamast: kirje tuleb järgmise laadimisega tagasi, ütle miks. „Ei leitud” = juba läinud.
+     if(REMOVES.test(job.action)&&!/ei leitud/i.test(message)&&typeof window.pereRemoveRefused==='function')window.pereRemoveRefused(message);
      if(job.save){changeJob(job.id,{error:message||'Salvestamine ebaõnnestus.'});tellSave(job,{error:message});continue;}
     }
     saveOutbox(outbox().filter(other=>other.id!==job.id));
@@ -2456,6 +2486,7 @@ body:after{content:'';position:absolute;top:0;left:0;right:0;height:180px;z-inde
  }
  if(typeof window.addEventListener==='function')window.addEventListener('online',()=>{flushOutbox().catch(()=>0);});
  if(typeof document.addEventListener==='function')document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')flushOutbox().catch(()=>0);});
+ window.perePendingRemovals=()=>outbox().filter(job=>REMOVES.test(job.action)).map(job=>job.arg&&job.arg.key);
  window.perePendingCount=()=>outbox().length;
  // Veapäevik: JS-vead ja kordusest hoolimata ebaõnnestunud serveripäringud lähevad tabelisse "Vead" (kuni 5 seansis, sama viga kord).
  // Sõnumis ei ole kunagi sisuandmeid ega sessiooni võtit; ebaõnnestunud logimine ei tee midagi.
@@ -3593,12 +3624,13 @@ function phFitTasks(slab){
   const tl=slab.querySelector('.ph-trs'),rows=[...slab.querySelectorAll('.ph-trs>.ph-tr')],hint=slab.querySelector('.ph-hint'),hs=hint&&hint.querySelector('span');if(!tl||!hs||!rows.length)return;
   const total=+(tl.dataset.total||rows.length),base=hint.dataset.base||hs.textContent;hint.dataset.base=base;hs.textContent=base;
   let more=tl.querySelector('.ph-more');if(!more){more=phEl('div','ph-more');tl.append(more);}
-  const limit=()=>hint.getBoundingClientRect().top-8;let shown=rows.length;
+  phFitDots(slab.parentElement);const limit=()=>hint.getBoundingClientRect().top-8;let shown=rows.length;
   for(;;){rows.forEach((r,i)=>{r.hidden=i>=shown;});const n=total-shown;more.hidden=n<=0;more.textContent='+'+n+' veel';
    const last=(more.hidden?rows[shown-1]:more).getBoundingClientRect().bottom;if(last<=limit()||shown<=2)break;shown--;}
-  if(!more.hidden&&more.getBoundingClientRect().bottom>limit()){more.hidden=true;hs.textContent='+'+(total-shown)+' veel · '+base;}
+  const merge=()=>{hs.textContent='+'+(total-shown)+' veel · '+base;if(hs.getBoundingClientRect().height>16)hs.textContent='+'+(total-shown)+' veel';};
+  if(!more.hidden&&more.getBoundingClientRect().bottom>limit()){more.hidden=true;merge();}
   // Kui ka teine rida jookseks vihje peale (väike telefon + kaart "Kuu kokku"), jääb üks rida.
-  while(shown>1&&rows[shown-1].getBoundingClientRect().bottom>hint.getBoundingClientRect().top-2){shown--;rows[shown].hidden=true;more.hidden=true;hs.textContent='+'+(total-shown)+' veel · '+base;}
+  while(shown>1&&rows[shown-1].getBoundingClientRect().bottom>hint.getBoundingClientRect().top-2){shown--;rows[shown].hidden=true;more.hidden=true;merge();}
   // Kui ka ainus rida ei mahu, kaob vihje; plokk avab ülesanded nagunii.
   hint.style.visibility=rows[shown-1].getBoundingClientRect().bottom>hint.getBoundingClientRect().top?'hidden':'';
   // Kuu ploki vihje "Ava kuu" kaob, kui täpid ulatuvad selleni; plokk ise avab kuu nagunii.
@@ -3606,7 +3638,31 @@ function phFitTasks(slab){
   if(dg&&mh)mh.style.visibility=dg.getBoundingClientRect().bottom>mh.getBoundingClientRect().top?'hidden':'';
  }catch(_){}};
  fit();if(typeof requestAnimationFrame==='function')requestAnimationFrame(fit);
+ if(document.fonts&&document.fonts.status==='loading')document.fonts.ready.then(fit);
  if(!window.phFitBound){window.phFitBound=true;addEventListener('resize',()=>{const s=document.querySelector('#plakatView .ph-sc');if(s)phFitTasks(s);});}
+}
+// Kuu ploki täpid (Jüri 31.12): täidavad ploki laiuse ja on igas suunas ühtlase vahega; madalas plokis jääb vana suurus (glass-theme.css .ph-dt).
+function phFitDots(row2){
+ const sd=row2&&row2.querySelector('.ph-sd'),dg=sd&&sd.querySelector('.ph-dg'),hint=sd&&sd.querySelector('.ph-hint');if(!dg||!hint||!dg.clientWidth)return;
+ const col=dg.clientWidth/7,rows=Math.ceil(dg.children.length/7),room=hint.offsetTop-dg.offsetTop-10,step=Math.min(col*1.02,room/rows),size=Math.floor(Math.min(col*.74,step*.78)*2)/2;
+ dg.classList.toggle('big',size>11);dg.style.setProperty('--dt',size+'px');dg.style.setProperty('--ds',step+'px');
+}
+// Päevaploki pikad pealkirjad kahele reale, kui all on ruumi (31.12); muidu üks rida ja „…”.
+function phFitTitles(layer){
+ const fit=()=>{try{
+  const body=layer.querySelector('.ph-fbody'),box=layer.parentElement;if(!body||!box||!box.clientHeight)return;
+  const room=()=>box.clientHeight-32-body.offsetTop-body.offsetHeight;
+  body.querySelectorAll('.ph-er.two').forEach(row=>row.classList.remove('two'));
+  body.querySelectorAll('.ph-er').forEach(row=>{const tx=row.querySelector('.ph-tx');if(!tx||tx.scrollWidth<=tx.clientWidth+1)return;row.classList.add('two');if(room()<0)row.classList.remove('two');});
+ }catch(_){}};
+ fit();if(typeof requestAnimationFrame==='function')requestAnimationFrame(fit);
+ if(document.fonts&&document.fonts.status==='loading')document.fonts.ready.then(fit);
+}
+// „Homseks valmis”: homsete ürituste märkuste „Kaasa: …” read (sama rida, mis õhtuses teates ja päeva lehel).
+function phBring(events){
+ const hits=events.map(item=>{const line=String(item.notes||'').split('\n').map(text=>text.trim()).find(text=>/^Kaasa\s*:/i.test(text));return line?{item:item,text:line.replace(/^Kaasa\s*:\s*/i,'').replace(/\.$/,'')}:null;}).filter(hit=>hit&&hit.text);
+ const names=new Set(hits.map(hit=>hit.item.person));
+ return hits.length?{item:hits[0].item,text:hits.map(hit=>(names.size>1&&hit.item.person?shortPerson(hit.item.person)+': ':'')+hit.text).join(' · ')}:null;
 }
 function phWeekRange(a,b){
  const M=['JAAN','VEEBR','MÄRTS','APR','MAI','JUUNI','JUULI','AUG','SEPT','OKT','NOV','DETS'],d=x=>+x.slice(8,10),m=x=>M[+x.slice(5,7)-1];
@@ -3761,10 +3817,14 @@ function phFill(layer,day,mode,today,items,now){
  sm.append(phEl('span','ph-sx',month+(mode==='eve'&&day===addDays(today,1)?' · homme':'')));date.append(sm);body.append(date);
  const wx=phEl('div','ph-wx');wx.hidden=true;body.append(wx);
  phWxFill(wx,day,day===today?Number(now.slice(11,13)):0);
- const list=phRows(day,today,items,now,mode==='sel'?(day===today?'day':''):mode),max=4;
+ const list=phRows(day,today,items,now,mode==='sel'?(day===today?'day':''):mode),bring=mode==='eve'?phBring(g.events):null,max=bring&&list.length>3?3:4;
  if(!list.length){body.append(phEl('div','ph-free','Vaba päev. Midagi pole planeeritud.'));}
  else{list.slice(0,max).forEach(entry=>body.append(phRowNode(entry,day,today,now)));if(list.length>max)body.append(phEl('div','ph-more','+'+(list.length-max)+' veel'));}
- layer.append(body);
+ if(bring){
+  const row=phEl('div','ph-er ph-bring'),r1=phEl('div','ph-r1');r1.append(phEl('time','tg','KAASA'),phEl('span','ph-tx',bring.text));row.append(r1);
+  row.onclick=event=>{event.stopPropagation();plakatHomeOpenItem(bring.item,day,today,row);};body.append(row);
+ }
+ layer.append(body);phFitTitles(layer);
  return {total:total,list:list,shown:new Set(list.slice(0,max).map(entry=>entry.item.key))};
 }
 function phTabText(home,today,items,now){
@@ -4319,7 +4379,21 @@ function mailAfterOverview(data){
  setTimeout(refreshMailInBackground,1500);
 }
 {const cached=readCacheNumber('pere-mail-count');if(cached>0)setMailBadge(cached);}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(Date.now()-mailBadgeAt>90000)loadMailBadge();refreshMailInBackground();}});
+// Tagasi tulles (31.12): kuupäev kohe õigeks (ka levita), siis ülevaade ja alles selle järel kirjad (mailAfterOverview). Varem ootas ülevaade
+// kirjade korjet ja hommikul oli ees eilne päev. Lühikese (alla 30 s) eemaloleku järel uut laadimist ei tehta.
+let overviewLeftAt=0;
+function overviewDayCheck(){
+ if(!savedOverview||savedOverview.today===tallinnToday()||overviewEditing||completing.size)return false;
+ savedOverview.today=tallinnToday();renderOverview();return true;
+}
+function overviewWake(){
+ const newDay=overviewDayCheck(),away=overviewLeftAt?Date.now()-overviewLeftAt:Infinity;overviewLeftAt=0;
+ if(savedOverview&&window.google?.script?.run&&(newDay||away>30000)&&!(typeof navigator!=='undefined'&&navigator.onLine===false)){mailStartPending=true;loadOverview();return;}
+ if(Date.now()-mailBadgeAt>90000)loadMailBadge();refreshMailInBackground();
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')overviewWake();else overviewLeftAt=Date.now();});
+// Äpp on üle südaöö lahti: sama kontroll kord minutis.
+if(typeof setInterval==='function')setInterval(()=>{if(document.visibilityState==='visible'&&overviewDayCheck())loadOverview();},60000);
 // Kirjade kaardid. Sama loendit uuesti ei joonistata: pooleliolev valik kaardil jääb alles ja leht ei vilgu.
 let mailShown='';
 const mailPlakat=()=>!!(document.documentElement&&document.documentElement.dataset&&document.documentElement.dataset.plakat==='1');
@@ -4635,7 +4709,9 @@ function removeWithUndo(item){
  const restore=()=>{if(!savedOverview.items.includes(item))savedOverview.items.splice(Math.min(index,savedOverview.items.length),0,item);renderOverview();};
  list.splice(index,1);renderOverview();overviewStatus('');
  showUndo('„'+item.title+'” '+(isEvent?'tühistatud':'kustutatud')+'.',()=>{
-  const runner=google.script.run.withSuccessHandler(()=>{overviewNotice=isEvent?'Sündmus tühistatud.':'Kustutatud.';loadOverview();})
+  const runner=google.script.run.withSuccessHandler(response=>{
+   if(response&&response.queued){cacheOverview();overviewStatus(offlineNote());return;}
+   overviewNotice=isEvent?'Sündmus tühistatud.':'Kustutatud.';loadOverview();})
    .withFailureHandler(error=>{restore();overviewStatus(error.message||(isEvent?'Tühistamine':'Kustutamine')+' ebaõnnestus.',true);});
   if(isEvent)runner.pereCancelEvent({key:item.key});else runner.pereRemoveTask({key:item.key});
  },()=>{restore();overviewStatus((isEvent?'Tühistamine':'Kustutamine')+' võeti tagasi.');});
@@ -5883,7 +5959,11 @@ function saveLaterSame(a,b){
 }
 // Serveri andmed + kirjed, mis on veel teel. Kirje, mis serveri vastuses juba on, ei tule topelt.
 function saveLaterMerge(data){
- if(!data||!Array.isArray(data.items)||typeof window==='undefined'||typeof window.perePendingSaves!=='function')return data;
+ if(!data||!Array.isArray(data.items)||typeof window==='undefined')return data;
+ // Levita kustutatud kirje ootab saatmist: telefoni koopiast ega vanast vastusest seda tagasi ei näidata.
+ const gone=typeof window.perePendingRemovals==='function'?window.perePendingRemovals():[];
+ if(gone.length)data.items=data.items.filter(item=>!gone.includes(item.key));
+ if(typeof window.perePendingSaves!=='function')return data;
  const jobs=window.perePendingSaves(),real=data.items.filter(item=>!String(item.key).startsWith('pending-')),rows=saveLaterSent.concat(jobs).flatMap(entry=>entry.items);
  // Teel olevad muudatused serveri (veel vana) vastuse peale, saatmise järjekorras.
  saveLaterSent.concat(jobs).forEach(entry=>{const item=entry.edit&&real.find(row=>row.key===entry.edit.key);if(item)Object.assign(item,entry.edit.patch);});
@@ -5922,6 +6002,7 @@ function saveLaterBar(){
  bar.classList.toggle('failed',!!failed);bar.hidden=false;
 }
 if(typeof window!=='undefined'){
+ window.pereRemoveRefused=message=>{overviewNotice='Kustutamine ei õnnestunud: '+message;};
  // Kest teatab iga kirje käekäigust: {ok,res} = kinnitatud, {waiting} = proovib ise uuesti, {error} = server keeldus.
  window.pereSaveResult=(job,outcome)=>{
   const card=saveLaterCards.get(job.id);
@@ -6724,7 +6805,7 @@ if(typeof initTileToggle==='function')initTileToggle();
 if(typeof initSwipeToggle==='function')initSwipeToggle();
 if(typeof initPlakatToggle==='function')initPlakatToggle();
 pereApplyStart();</script>
-<script>window.PERE_BUILD="96e574af72ea";
+<script>window.PERE_BUILD="33dfc8a97ae1";
 (function(){
  const LONG=10*60000;let hiddenAt=0,touched=0;
  ['pointerdown','keydown'].forEach(type=>document.addEventListener(type,()=>{touched=Date.now();},{capture:true,passive:true}));
