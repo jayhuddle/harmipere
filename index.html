@@ -1458,6 +1458,9 @@ textarea::placeholder,input::placeholder{color:color-mix(in srgb,var(--muted) 88
 :root[data-plakat="1"] #overviewTab .pk-pdots i{width:4px;height:4px;border-radius:2px;background:currentColor;opacity:.4;transition:width .3s cubic-bezier(.2,.9,.2,1),opacity .3s}
 :root[data-plakat="1"] #overviewTab .pk-pdots i.on{width:14px;opacity:1}
 :root[data-plakat="1"] #overviewTab:not([aria-pressed="true"]) .pk-pdots{display:none}
+/* Kitsas telefon: menüü arv ei kata sõna "Ülevaade" lõppu. */
+@media(max-width:380px){:root[data-plakat="1"] .view-nav #overviewTab[aria-pressed="true"]:has(.nav-count:not([hidden])){padding-right:24px!important}}
+@media(max-width:340px){:root[data-plakat="1"] .view-nav #overviewTab[aria-pressed="true"]:has(.nav-count:not([hidden]))>svg{display:none!important}}
 @media(max-width:740px){
  :root[data-plakat="1"] .view-nav button{flex:0 0 56px!important;flex-direction:row!important;gap:0!important;padding:0!important;justify-content:center;transition:flex-basis .42s cubic-bezier(.2,.9,.2,1),background .3s,color .3s;overflow:hidden;min-height:56px!important}
  :root[data-plakat="1"] #overviewTab[aria-pressed="true"]{padding-bottom:7px!important}
@@ -1638,7 +1641,7 @@ textarea::placeholder,input::placeholder{color:color-mix(in srgb,var(--muted) 88
 #plakatView .ph-ch small{font:800 9px/1 'Sora',sans-serif;opacity:.6}
 #plakatView .ph-ch b{font:800 16px/1 'Sora',sans-serif;letter-spacing:-.04em}
 #plakatView .ph-ch.free0{opacity:.5}
-#plakatView .ph-ch.td b{text-decoration:underline;text-decoration-color:#ff6a2b;text-decoration-thickness:3px;text-underline-offset:3px}
+#plakatView .ph-ch.td b{text-decoration:underline;text-decoration-color:#ff6a2b;text-decoration-thickness:2px;text-underline-offset:1px;text-decoration-skip-ink:none}
 #plakatView .ph-ch.sel{background:var(--c);color:var(--on);opacity:1}
 #plakatView .ph-ch.sel small{opacity:.9}
 #plakatView .ph-dots{display:flex;gap:3px;height:5px;align-items:center}
@@ -3594,6 +3597,13 @@ function phFitTasks(slab){
   for(;;){rows.forEach((r,i)=>{r.hidden=i>=shown;});const n=total-shown;more.hidden=n<=0;more.textContent='+'+n+' veel';
    const last=(more.hidden?rows[shown-1]:more).getBoundingClientRect().bottom;if(last<=limit()||shown<=2)break;shown--;}
   if(!more.hidden&&more.getBoundingClientRect().bottom>limit()){more.hidden=true;hs.textContent='+'+(total-shown)+' veel · '+base;}
+  // Kui ka teine rida jookseks vihje peale (väike telefon + kaart "Kuu kokku"), jääb üks rida.
+  while(shown>1&&rows[shown-1].getBoundingClientRect().bottom>hint.getBoundingClientRect().top-2){shown--;rows[shown].hidden=true;more.hidden=true;hs.textContent='+'+(total-shown)+' veel · '+base;}
+  // Kui ka ainus rida ei mahu, kaob vihje; plokk avab ülesanded nagunii.
+  hint.style.visibility=rows[shown-1].getBoundingClientRect().bottom>hint.getBoundingClientRect().top?'hidden':'';
+  // Kuu ploki vihje "Ava kuu" kaob, kui täpid ulatuvad selleni; plokk ise avab kuu nagunii.
+  const sd=slab.parentElement&&slab.parentElement.querySelector('.ph-sd'),dg=sd&&sd.querySelector('.ph-dg'),mh=sd&&sd.querySelector('.ph-hint');
+  if(dg&&mh)mh.style.visibility=dg.getBoundingClientRect().bottom>mh.getBoundingClientRect().top?'hidden':'';
  }catch(_){}};
  fit();if(typeof requestAnimationFrame==='function')requestAnimationFrame(fit);
  if(!window.phFitBound){window.phFitBound=true;addEventListener('resize',()=>{const s=document.querySelector('#plakatView .ph-sc');if(s)phFitTasks(s);});}
@@ -6714,7 +6724,7 @@ if(typeof initTileToggle==='function')initTileToggle();
 if(typeof initSwipeToggle==='function')initSwipeToggle();
 if(typeof initPlakatToggle==='function')initPlakatToggle();
 pereApplyStart();</script>
-<script>window.PERE_BUILD="42b2de712faf";
+<script>window.PERE_BUILD="96e574af72ea";
 (function(){
  const LONG=10*60000;let hiddenAt=0,touched=0;
  ['pointerdown','keydown'].forEach(type=>document.addEventListener(type,()=>{touched=Date.now();},{capture:true,passive:true}));
