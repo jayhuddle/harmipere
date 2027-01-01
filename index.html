@@ -1200,7 +1200,9 @@ textarea::placeholder,input::placeholder{color:color-mix(in srgb,var(--muted) 88
 :root[data-plakat="1"]:has(#overviewView:not([hidden])) header{display:none}
 :root[data-plakat="1"] #overviewView .overview-top,:root[data-plakat="1"] #overviewView .overview-filters,:root[data-plakat="1"] #nextUp,:root[data-plakat="1"] #weekSection,:root[data-plakat="1"] #overviewView .overview-grid,:root[data-plakat="1"] #calendarButton{display:none!important}
 :root[data-plakat="1"] #overviewStatus:empty{display:none}
-:root[data-plakat="1"] #overviewStatus{position:fixed;left:16px;right:16px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:30;text-align:center;font:600 13px/1.3 'Sora',system-ui,sans-serif}
+:root[data-plakat="1"] #overviewStatus{position:fixed;left:50%;right:auto;transform:translateX(-50%);bottom:calc(138px + env(safe-area-inset-bottom));z-index:30;box-sizing:border-box;width:max-content;max-width:min(calc(100vw - 32px),420px);margin:0;padding:10px 16px;border:0;border-radius:19px;background:#14130f;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.22);text-align:center;font:600 13px/1.35 'Sora',system-ui,sans-serif;cursor:pointer}
+:root[data-plakat="1"][data-scheme="dark"] #overviewStatus{background:#f1eeff;color:#14130f}
+:root[data-plakat="1"] #overviewStatus.error{background:#b3261e;color:#fff}
 #plakatView{position:fixed;inset:0;z-index:5;font-family:'Sora',system-ui,-apple-system,sans-serif;color:var(--on,#fff)}
 #plakatView .pk-pager{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
 #plakatView .pk-pager::-webkit-scrollbar{display:none}
@@ -4570,19 +4572,28 @@ function loadMail(collect=false){
 }
 $('refreshOverview').onclick=loadOverview;
 $('tasksToggle').onclick=()=>{const collapsed=$('tasksSection').classList.toggle('collapsed');$('tasksToggle').setAttribute('aria-expanded',String(!collapsed));};$('overviewPerson').onchange=renderOverview;$('showDone').onchange=renderOverview;
-function overviewStatus(message,error=false){$('overviewStatus').textContent=message;$('overviewStatus').classList.toggle('error',error);if(error&&typeof pereHaptic==='function')pereHaptic('err');}
+// Plakatis on teade tume silt menüü kohal ja kaob ise (3 s, pikem tekst kauem); tõrge, hoiatus (keep) ja „Laadin…” jäävad, puudutus peidab.
+let overviewStatusTimer=0;
+function overviewStatus(message,error=false,keep=false){
+ const box=$('overviewStatus');box.textContent=message;box.classList.toggle('error',error);if(error&&typeof pereHaptic==='function')pereHaptic('err');
+ if(overviewStatusTimer){clearTimeout(overviewStatusTimer);overviewStatusTimer=0;}
+ if(!message||typeof plakatMode!=='function'||!plakatMode())return;
+ box.onclick=()=>overviewStatus('');
+ if(!error&&!keep&&!/…$/.test(message))overviewStatusTimer=setTimeout(()=>{overviewStatusTimer=0;box.textContent='';},Math.max(3000,message.length*70));
+}
 function loadOverview(){
  if(overviewLoading)return;
  if(!window.google?.script?.run){overviewStatus('Salvestatud info avaneb Apps Scripti veebirakenduses.',true);return;}
  overviewLoading=true;$('refreshOverview').disabled=true;const started=Date.now();
  if(!savedOverview){const cached=readCache('pere-overview');if(cached){cached.today=tallinnToday();savedOverview=saveLaterMerge(cached);syncPersonOptions(cached.items);renderOverview();if(window.pereSplashReady)window.pereSplashReady();}}
- overviewStatus(savedOverview?'':'Laadin pereinfot…');
+ // Äsja näidatud „Muudetud ✓” jääb oma ajaks nähtavale, kuigi andmed laaditakse kohe uuesti.
+ if(!savedOverview||!overviewStatusTimer)overviewStatus(savedOverview?'':'Laadin pereinfot…');
  google.script.run.withSuccessHandler(data=>{
   overviewLoading=false;$('refreshOverview').disabled=false;savedOverview=saveLaterLoaded(data,started);writeCache('pere-overview',data);mailAfterOverview(data);
   syncPersonOptions(data.items);
-  if(window.pereSplashReady)window.pereSplashReady();renderOverview();overviewStatus(overviewNotice||(data.limited?'Kuvatud on viimased 1000 salvestatud kirjet.':''));overviewNotice='';
+  if(window.pereSplashReady)window.pereSplashReady();renderOverview();const note=overviewNotice||(data.limited?'Kuvatud on viimased 1000 salvestatud kirjet.':'');if(note||!overviewStatusTimer)overviewStatus(note,false,overviewNoticeKeep);overviewNotice='';overviewNoticeKeep=false;
   saveLaterBar();if(overviewAgain){overviewAgain=false;loadOverview();}
- }).withFailureHandler(error=>{overviewAgain=false;saveLaterBar();if(window.pereSplashReady)window.pereSplashReady();overviewLoading=false;$('refreshOverview').disabled=false;overviewStatus((error.message||'Pereinfo laadimine ebaõnnestus.')+(savedOverview?' Kuvatud on viimati laaditud andmed.':''),!savedOverview);mailAfterOverview(null);}).pereListSaved();
+ }).withFailureHandler(error=>{overviewAgain=false;saveLaterBar();if(window.pereSplashReady)window.pereSplashReady();overviewLoading=false;$('refreshOverview').disabled=false;overviewStatus((error.message||'Pereinfo laadimine ebaõnnestus.')+(savedOverview?' Kuvatud on viimati laaditud andmed.':''),!savedOverview,true);mailAfterOverview(null);}).pereListSaved();
 }
 function savedPersonTag(parent,person){
  const name=canonicalPerson(String(person||'').trim());
@@ -4719,7 +4730,7 @@ const searchPinned=new Set();
 // Tehtuks märgitud ülesanne jääb 5 s kaardile (linnuke + maha tõmmatud pealkiri), siis peidetakse; võta tagasi enne seda.
 const completing=new Map();
 const linkIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>';
-let overviewEventCards=new Map(),overviewTaskCards=new Map(),pendingUndo=null,overviewEditing=null,overviewNotice='';
+let overviewEventCards=new Map(),overviewTaskCards=new Map(),pendingUndo=null,overviewEditing=null,overviewNotice='',overviewNoticeKeep=false;
 // Muutmine: pliiats avab kaardi sees vormi; ülesandel ka "+1 päev / +1 nädal". Server muudab tabelit ja üritusel ka kalendrit.
 const pencilIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>';
 function editButton(item){
@@ -6113,15 +6124,15 @@ function saveLaterBar(){
  bar.classList.toggle('failed',!!failed);bar.hidden=false;
 }
 if(typeof window!=='undefined'){
- window.pereRemoveRefused=message=>{overviewNotice='Kustutamine ei õnnestunud: '+message;};
+ window.pereRemoveRefused=message=>{overviewNotice='Kustutamine ei õnnestunud: '+message;overviewNoticeKeep=true;};
  // Kest teatab iga kirje käekäigust: {ok,res} = kinnitatud, {waiting} = proovib ise uuesti, {error} = server keeldus.
  window.pereSaveResult=(job,outcome)=>{
   const card=saveLaterCards.get(job.id);
   if(outcome.ok){
    if(outcome.res&&outcome.res.status!=='duplicate')saveLaterSent.push({at:Date.now(),items:job.items,edit:job.edit});
-   else if(outcome.res&&outcome.res.message&&job.tries===0)overviewNotice='„'+job.title+'”: '+outcome.res.message;
+   else if(outcome.res&&outcome.res.message&&job.tries===0){overviewNotice='„'+job.title+'”: '+outcome.res.message;overviewNoticeKeep=true;}
    // Server hoiatab sarnase sündmuse eest kalendris: see peab jõudma kasutajani ka siis, kui ta on eelvaatest juba lahkunud.
-   if(outcome.res&&/Märkus:/.test(outcome.res.message||''))overviewNotice='„'+job.title+'”: '+outcome.res.message.replace(/^.*?Märkus:\s*/,'');
+   if(outcome.res&&/Märkus:/.test(outcome.res.message||'')){overviewNotice='„'+job.title+'”: '+outcome.res.message.replace(/^.*?Märkus:\s*/,'');overviewNoticeKeep=true;}
    saveLaterCards.delete(job.id);
   }
   if(card)card(outcome);
@@ -6916,7 +6927,7 @@ if(typeof initTileToggle==='function')initTileToggle();
 if(typeof initSwipeToggle==='function')initSwipeToggle();
 if(typeof initPlakatToggle==='function')initPlakatToggle();
 pereApplyStart();</script>
-<script>window.PERE_BUILD="e1cae752c1e3";
+<script>window.PERE_BUILD="e883f2121d64";
 (function(){
  const LONG=10*60000;let hiddenAt=0,touched=0;
  ['pointerdown','keydown'].forEach(type=>document.addEventListener(type,()=>{touched=Date.now();},{capture:true,passive:true}));
